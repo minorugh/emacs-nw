@@ -1,0 +1,11 @@
+.emacs.d/*
+!.emacs.d/early-init.el
+!.emacs.d/init.el
+!.emacs.d/inits/
+!.emacs.d/tmp/
+.emacs.d/tmp/*
+!.emacs.d/tmp/.gitkeep
+.emacs.d/inits/*.elc
+Makefile_*
+README_*.md
+*.bak
