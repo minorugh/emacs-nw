@@ -1,64 +1,95 @@
-;;; init.el --- emacs-nw Step 0.  -*- lexical-binding: t no-byte-compile: t -*-
+;;; init.el --- User initialization.  -*- lexical-binding: t -*-
 ;;; Commentary:
-
-;; terminal 版 Emacs 用の最小設定。
-;; emacs -nw --init-directory=~/src/github.com/minorugh/emacs-nw/.emacs.d
-
+;; Requires Emacs 29.1 or later.
+;; emacs-nw: the terminal version.  Same layout as the GUI config, but every
+;; path is derived from `user-emacs-directory' (set by --init-directory).
 ;;; Code:
+;; (setq debug-on-error t)
 
-(when (version< emacs-version "29.1")
-  (error "This requires Emacs 29.1 and above!"))
+;; ============================================================
+;;  Startup Speed — Suppress File Handlers
+;; ============================================================
 
-;; Packages
-(setq package-archives
-      '(("gnu"   . "https://elpa.gnu.org/packages/")
-        ("melpa" . "https://melpa.org/packages/")))
+(defvar default-handlers file-name-handler-alist)
+(setq file-name-handler-alist nil)
 
-;; Encoding
-(prefer-coding-system 'utf-8)
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            "Recover file-name handlers and reset GC after startup."
+            (setq file-name-handler-alist default-handlers)
+            (setq gc-cons-threshold (* 16 1024 1024))
+            (setq inhibit-message nil)
+            (message "Emacs ready in %s with %d GCs."
+                     (emacs-init-time) gcs-done)))
 
-;; Better defaults
-(setq-default bidi-display-reordering nil)
-(setq inhibit-splash-screen t)
-(setq make-backup-files nil)
-(setq auto-save-default nil)
-(setq auto-save-list-file-prefix nil)
-(setq create-lockfiles nil)
-(setq completion-ignore-case t)
-(setq read-file-name-completion-ignore-case t)
-(setq visible-bell nil)
-(setq ring-bell-function 'ignore)
-(setq select-enable-clipboard  t)
-(fset 'yes-or-no-p 'y-or-n-p)
 
-;; UI
-(load-theme 'wombat t)
-(menu-bar-mode -1)
+;; ============================================================
+;;  Package System (leaf + hydra + key-chord)
+;; ============================================================
 
-;; Basic modes
-(show-paren-mode 1)
-(delete-selection-mode 1)
-(global-auto-revert-mode 1)
-(savehist-mode 1)
-(setq savehist-file (locate-user-emacs-file "tmp/savehist"))
+(eval-and-compile
+  (setq package-archives
+        '(("gnu"   . "https://elpa.gnu.org/packages/")
+          ("melpa" . "https://melpa.org/packages/")))
 
-(setq-default show-trailing-whitespace t)
-(setq scroll-preserve-screen-position t)
-(setq electric-pair-inhibit-predicate 'electric-pair-conservative-inhibit)
-(electric-pair-mode 1)
+  ;; Activate installed packages only, to shorten startup time.
+  (package-activate-all)
 
-;; Use fido-mode
-(fido-mode 1)
-(fido-vertical-mode 1)
-(setq dired-listing-switches "-alh --group-directories-first")
-(setq default-directory user-emacs-directory)
+  (use-package leaf :ensure t)
+  (leaf hydra :ensure t)
+  (leaf leaf-keywords
+    :ensure t
+    :config
+    (leaf-keywords-init)))
 
-;; Key modifiers to my liking
-(keymap-global-set "M-w" #'clipboard-kill-ring-save)
-(keymap-global-set "C-w" #'clipboard-kill-region)
-(keymap-global-set "M-/" #'kill-current-buffer)
-(keymap-global-set "M-_" #'undo-redo)
-(keymap-global-set "C-x f" #'find-file)
-(keymap-global-set "C-x j" #'dired-jump)
+;; Use the fixed fork: the MELPA version stops responding to chords after an
+;; input method is toggled. No my-key-chord-ensure workaround is needed.
+(leaf key-chord
+  :vc (:url "https://github.com/minorugh/key-chord")
+  :hook (after-init-hook . key-chord-mode))
 
+
+;; ============================================================
+;;  Config Loader
+;; ============================================================
+
+(leaf *byte-compile-elisp
+  :init (add-to-list 'load-path (locate-user-emacs-file "elisp"))
+  :hook (kill-emacs-hook . my-clean-and-compile-elisp)
+  :preface
+  (defun my-clean-and-compile-elisp ()
+    "Delete the orphaned .elc file, then byte-recompile."
+    (dolist (dir (list (locate-user-emacs-file "elisp")
+                       (locate-user-emacs-file "inits")))
+      (dolist (elc (directory-files dir t "\\.elc\\'"))
+        (unless (file-exists-p (concat (file-name-sans-extension elc) ".el"))
+          (delete-file elc)))
+      (byte-recompile-directory dir 0))))
+
+(leaf init-loader
+  :ensure t
+  :doc "Load Emacs configuration files from the inits/ directory."
+  :config
+  (setq init-loader-directory (locate-user-emacs-file "inits"))
+  (setq init-loader-show-log-after-init 'error-only)
+  (key-chord-define-global "l;" 'init-loader-show-log)
+  (init-loader-load))
+
+
+;; ============================================================
+;;  Server
+;; ============================================================
+
+(leaf server
+  :commands server-running-p
+  :hook (emacs-startup-hook
+         . (lambda ()
+             (unless (server-running-p)
+               (server-start)))))
+
+
+(provide 'init)
+;; Local Variables:
+;; byte-compile-warnings: (not free-vars unresolved)
+;; End:
 ;;; init.el ends here

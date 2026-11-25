@@ -3,25 +3,27 @@
 ## 1. 目的と前提
 
 - 目的: プロが愛用する terminal 版の環境を体験して学ぶ。実作業（`~/Dropbox/` 配下）でも使える状態をゴールにする
+- 最終形は GUI 版とほぼ同等の構造（`early-init.el`、`init.el`、`inits/` のファイル名と番号も GUI 版と同じ）にする。違いはキーの割り当てと端末向けの調整だけ
 - メイン機（P1）のみで使う。サブ機には展開しない（`git pull` もしない）
 - 端末は gnome-terminal。日本語入力は Emacs 内の mozc.el
 - GUI 版とは同時起動しない
-- キーは「端末に寄せる」。GUI のキーは再現しない
+- キーは「端末に寄せる」。届かないキーは、端末で打てるキーに割り当て直す
 - 環境構築とメンテはメイン機の GUI Emacs で行う。terminal 版は動かすだけ
 - リポジトリは GitHub の private（`minorugh/emacs-nw`）。commit は Emacs（tig / commit-msg）、push は `make git`
 
 ## 2. 方針
 
-- 起動: `emacs -nw --init-directory=~/src/github.com/minorugh/emacs-nw/.emacs.d`
+- 起動: `emacs-term.desktop`（dotfiles 側）の Exec に、絶対パスの `--init-directory=/home/minoru/src/github.com/minorugh/emacs-nw/.emacs.d` を付ける。desktop の変更は再ログインで反映される
 - GUI 版（`~/src/github.com/minorugh/dotfiles/.emacs.d`）には手を入れない
-- 設定は GUI 版から独立させる。`init-mini.el` レベルから始め、1ステップ1機能で足す
-- GUI 版から手でコピーするときは、`~/.emacs.d` を指す記述をすべて `user-emacs-directory` 基準に直す
-- elpa は別に持つ（初回は term 版を一度起動して入れる）
+- 設定は GUI 版から独立させる。GUI 版のファイルを手でコピーし、直すのは「パス」「届かないキー」「evil への依存」の3種類だけにする（GUI 版との diff を小さく保つ）
+- term 版だけに必要なものは `inits/00-term.el` に集める
+- elpa は別に持つ。初回起動で自動インストールされる（ネット必要、数分かかる）
 - 1ステップごとに動作を確認し、1コミットにする
 
 ## 3. 汚染防止
 
-- 設定中に `~/.emacs.d` の文字列を残さない（0 件にする）
+- 設定中に `~/.emacs.d` を残さない。確認は `grep -rn '~/\.emacs\.d' .emacs.d`（0 件）。`'\.emacs\.d'` だと `emacs-nw/.emacs.d` にもヒットする
+- `--init-directory` のパスが存在しないと、Emacs はエラーなしで `~/.emacs.d`（GUI 版）に黙ってフォールバックする。起動後は `C-h v user-emacs-directory` で emacs-nw 側を指していることを確認する
 - term 版を使ったあと、dotfiles リポジトリで `git status` が clean であることを確認する
 - `.gitignore` はホワイトリスト方式。管理対象が増えるステップで1行ずつ足す
 
@@ -35,55 +37,74 @@
 | `C-<tab>` | `TAB` | 届かない |
 | Return に修飾キーを付けた入力 | `RET`（3回の試行とも） | 届かない |
 | `Home` `PgUp` `Insert` | `<home>` `<prior>` `<insert>` | 使える |
+| `M-_` | `M-_`（`undo-redo` が動く） | 使える |
 | `F10` | gnome-terminal のメニューが開く | 端末が横取り |
 | `F11` | WM の最大化が実行される | WM が横取り |
+| `Ctrl+Shift+V` | gnome-terminal が処理し、Emacs には貼り付けるテキストとして届く | 使える |
 
 - 未確認: `C-,`、`S-TAB`。`M-RET` は要再確認
 - `s-*`、変換、無変換、`F13` 以降は、PC のキーボードでは届かない前提
 - `‘` `’` の表示が崩れている。曖昧幅文字の扱いを要確認（gnome-terminal の設定と Emacs の幅の扱い）
 - truecolor の有無は未確認（`M-: (display-color-cells)`）
+- セッションは x11（`XDG_SESSION_TYPE`）。クリップボードは xclip を使う
 
-## 5. キー方針
+## 5. キー対応表（GUI → term）
 
-- 届かないキーは使わず、標準のキーか `M-` 系、`C-c` 系に割り当て直す
-- 脱出は標準の `C-g`。mozc の切替は標準の `C-\`
-- undo は標準の `C-_`（`C-x u`）。redo は `M-_`（`undo-redo`）を第一案とする。要動作確認
-- `F10` `F11` は割り当てない
+直したのは、各ファイルの `:bind` の該当行だけ。
+
+| GUI | term | ファイル |
+|---|---|---|
+| `s-c`、`s-v` | 廃止（`M-w`、`C-w`、`C-y` が xclip 経由で効く） | 00-base |
+| `C-<tab>`（quoted-insert） | `C-c q` | 00-base |
+| `C-:`（counsel-switch-buffer） | `C-c b` | 05-counsel |
+| `C-,`（counsel-mark-ring） | `C-c m` | 05-counsel |
+| `s-a`（my-counsel-rg-here） | `C-c r` | 05-counsel |
+| `s-s`（swiper-thing-at-point） | `M-s .` | 05-counsel |
+| `<muhenkan>`（company-abort） | 廃止（標準の `C-g`） | 06-company |
+| `<hiragana-katakana>`、`<f13>`（入力切替） | 標準の `C-\` | 07-mozc |
+| `s-m`、`s-d`、`s-t`（mozc の設定、単語登録、辞書ツール） | `C-c j c`、`C-c j w`、`C-c j d` | 07-mozc |
+| `C-/`、`C-_` | `C-_`（標準の undo）。redo は `M-_` | 00-term |
+| （GUI にはない） | `C-x j`（dired-jump） | 00-term |
+
+- 脱出は標準の `C-g`
+- `F10`、`F11` は割り当てない
 
 ## 6. ステップ
 
-| Step | 内容 | 確認項目 |
+| Step | 内容 | 状態 |
 |---|---|---|
-| 0 | `init-mini.el` を TTY 用に削ったもの | 起動、undo/redo、dired、dotfiles が clean |
-| 1 | クリップボード連携（xclip） | term 版と GUI のアプリ間でコピー&ペースト |
-| 2 | leaf と init-loader の導入、履歴を `tmp/` に集約、`make elpa` | 起動時間、`tmp/` に履歴が出る |
-| 3 | mozc | 日本語入力、句読点、候補表示（posframe は使わない） |
-| 4 | 補完（fido のままか、ivy 系を入れるか） | 日常操作に不足がない |
-| 5 | 実作業系（dired、howm、markdown、git 周り） | `~/Dropbox/` 配下で実作業ができる |
-| 6- | 必要に応じて | — |
+| 0 | `init-mini.el` を TTY 用に削った `init.el` | 済 |
+| 1 | クリップボード連携（xclip） | 済 |
+| 2 | 基本一式を GUI 版と同じ構造で入れる。`early-init.el`、`init.el`、`inits/` の `00-base`、`04-ivy`、`05-counsel`、`06-company`、`07-mozc`、`30-ui`、`30-utils`、`40-dired`、term 専用の `00-term` | 今回 |
+| 3 | 残りの GUI の inits を、グループごとに足す（git、functions、edit、evil と hydra 系、howm、markdown など） | 未 |
+| 4 | 連番の振り直し | 最後に |
 
-順序は進めながら調整する。ステップの追加・変更は決定ログに残す。
+ファイル名と番号は GUI 版のまま。連番は落ち着いてから自分で振り直す。
 
-### Step 0 の内容
+### Step 2 の確認項目
 
-`init-mini.el`（GUI 版）から次のように変える。足すのは redo だけ。
+- 起動後、`C-h v user-emacs-directory` が emacs-nw 側を指している
+- 初回起動で elpa のインストールが終わる。2回目以降は、エラーなしで起動する
+- doom-dracula、ivy、`M-x`、`C-s`（swiper）、company、dired が動く
+- `C-\` で mozc に切り替わり、日本語が入力できる。候補は overlay で出る
+- 終了時の byte-compile が走り、dotfiles 側が clean のまま
 
-- 外す: フォント指定、fullscreen、`scroll-bar-mode`、`tool-bar-mode`、`s-v`、`s-c`、`<henkan>`、`C-_`、`C-/`、`C-:`
-- 変える: `savehist-file` を `(locate-user-emacs-file "tmp/savehist")` にする
-- 足す: redo を `M-_`（`undo-redo`）に割り当てる
-- 残す: `M-/`（kill-current-buffer）、`C-x f`、`C-x j`、`M-w`、`C-w`、wombat テーマ、fido-vertical-mode、electric-pair など
+### Step 2 で TTY での見た目を確認するもの
 
-## 7. 持ち込まない候補
+GUI 版の設定のまま持ち込んだ。崩れたら、そのファイルの該当部分を外す。
 
-dashboard、nyan-mode、doom-modeline のアイコン、neotree、posframe 系、カーソル色による状態表示、変換・無変換・`F13` 以降を使うキー割り当て
+- `30-ui.el`: `nerd-icons-dired`（端末のフォントにアイコンが無いと豆腐になる）、`doom-modeline` のアイコン、`nyan-mode`
+- `06-company.el`: `company-dot-icons-margin`
+- `07-mozc.el`: 候補は `'overlay`（`display-graphic-p` で切り替わる）。カーソル色の leaf は evil が無いので動かない
+- `40-dired.el`: `elisp/dired-permission-help.el`、`my-launch-gnome-terminal`、`my-open-tig` などは、まだ term 側に無い（キーを押すとエラーになる）
+- `00-base.el`: GUI 版にある `delete-selection-mode` は無い（init-mini にだけあった）
 
-## 8. 未決事項
+## 7. 未決事項
 
-- evil を入れるか（推奨: 初期は入れず、素の Emacs キーで始める。Phase B の後半で判断）
-- 起動コマンドの置き場所（dotfiles の zshrc に alias か、リポジトリ内のスクリプトか）
-- `my-evil-esc-in-emacs-state` のような ESC まわりの扱い（evil を入れる場合のみ）
+- evil を入れるか（推奨: Step 3 の後半で判断。`07-mozc.el` の cursor 色の leaf は evil が前提）
+- `my-toggle-input-method` は、evil が入るまでキーに割り当てない（`C-\` を使う）
 
-## 9. Phase A: GUI 版の掃除
+## 8. Phase A: GUI 版の掃除
 
 term 版より先に行う。GUI 版の設定から、端末・Keychron 実験の混入分を取り除く。
 
@@ -107,19 +128,18 @@ term 版より先に行う。GUI 版の設定から、端末・Keychron 実験�
 - hydra-work の入口は normal state の `_`
 - `jk`（`my-revert-buffer`）は auto-revert があるので意図して削除
 
-## 10. Makefile
+## 9. Makefile
 
 他のリポジトリ（`elisp/` など）と同じ型。コメント付き（`##`）のターゲットは、Emacs の `@` キーのターゲットピッカーに出る。
 
 - `make git`: 未コミットの変更があれば止め、なければ push する（commit は Emacs で済ませておく）
 - `make clean`: `.elc` を削除
-- `make elpa`（Step 2 で追加）: GUI 側から batch で elpa を入れる
 - ホスト名による分岐はない（サブ機には展開しない）
 
-## 11. 決定ログ
+## 10. 決定ログ
 
 - 2026-11-25: 別リポジトリ + `--init-directory` 方式に決定
-- 2026-11-25: GUI 版から独立させ、`init-mini.el` から1ステップずつ積む方針に決定
+- 2026-11-25: GUI 版から独立させる方針に決定
 - 2026-11-25: gnome-terminal でキーを実測（上記 4）
 - 2026-11-25: 優先順位を決定。GUI 版の掃除と Keychron マクロの撤去が先、term 版は急がない
 - 2026-11-25: 環境構築とメンテは GUI Emacs で行う。term 版は動かすだけ
@@ -127,3 +147,7 @@ term 版より先に行う。GUI 版の設定から、端末・Keychron 実験�
 - 2026-11-25: `jk`（`my-revert-buffer`）の削除は意図したものとして確定
 - 2026-11-25: `<f13>` を 08-functions.el へ移したのは誤りだったため、07-mozc.el に戻した
 - 2026-11-25: Makefile の `git` は `elisp/` の型（未コミット確認つき）に合わせる。ホスト名の分岐は入れない
+- 2026-11-25: 起動は `emacs-term.desktop` に絶対パスで `--init-directory` を付けて行う。desktop の反映には再ログインが必要
+- 2026-11-25: KeePassXC のグローバル自動入力を `Ctrl+Shift+K` に変更した（gnome-terminal の貼り付け `Ctrl+Shift+V` と衝突していたため）。タスクバーのアイコンは `Icon=emacs` のままにする
+- 2026-11-26: 最終形を GUI 版とほぼ同等の構造にする。基本一式（Step 2）を GUI 版と同じ番号のまま一気に入れ、残りはグループ単位で足す。連番の振り直しは最後
+- 2026-11-26: 届かないキーは各ファイルの `:bind` の該当行だけ直し、対応表を上記 5 に残す。term 専用のものは `00-term.el` に集める
