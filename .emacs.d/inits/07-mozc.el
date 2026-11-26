@@ -82,6 +82,7 @@
 ;; ============================================================
 
 (leaf *my-mozc-cursor
+  :if (display-graphic-p)
   :after (mozc evil)
   :config
   (setq my-mozc-cursor-color-alist

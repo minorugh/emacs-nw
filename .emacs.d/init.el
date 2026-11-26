@@ -19,8 +19,10 @@
             (setq file-name-handler-alist default-handlers)
             (setq gc-cons-threshold (* 16 1024 1024))
             (setq inhibit-message nil)
-            (message "Emacs ready in %s with %d GCs."
-                     (emacs-init-time) gcs-done)))
+            (run-with-timer 0.5 nil
+                            (lambda ()
+                              (message "Emacs ready in %s with %d GCs."
+                                       (emacs-init-time) gcs-done)))))
 
 
 ;; ============================================================

@@ -29,10 +29,9 @@
 
 
 ;; ============================================================
-;;  Keys  (C-/ arrives as C-_, so redo needs its own key)
+;;  Keys
 ;; ============================================================
 
-(keymap-global-set "M-_"   #'undo-redo)
 (keymap-global-set "C-x j" #'dired-jump)
 
 

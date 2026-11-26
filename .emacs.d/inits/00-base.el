@@ -147,7 +147,7 @@
          ("M-w"   . clipboard-kill-ring-save)
          ("C-w"   . my-clipboard-kill-region)
          ("M-/"   . kill-current-buffer)
-         ("C-q"   . other-window-or-split)
+         ;; ("C-q"   . other-window-or-split)
          ("C-c q" . quoted-insert))
   :preface
   (defun my-view-mode-maybe ()

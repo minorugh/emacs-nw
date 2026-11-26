@@ -13,7 +13,7 @@
   :hook (after-init-hook . which-key-mode)
   :config
   (setq which-key-max-description-length 40)
-  (setq which-key-idle-delay 0.0))
+  (setq which-key-idle-delay 0.5))
 
 
 ;; ============================================================
