@@ -14,7 +14,7 @@
 ## 2. 方針
 
 - 起動: `emacs-term.desktop`（dotfiles 側）の Exec に、絶対パスの `--init-directory=/home/minoru/src/github.com/minorugh/emacs-nw/.emacs.d` を付ける。desktop の変更は再ログインで反映される
-- GUI 版（`~/src/github.com/minorugh/dotfiles/.emacs.d`）には手を入れない
+- GUI 版（`~/src/github.com/minorugh/dotfiles/.emacs.d`）には手を入れない。例外が1つある: Keychron のマクロで、無変換を `C-]`、変換を `C-^` として送る。GUI 版にも `C-]`・`C-^` の割り当てを入れてある（第5章）
 - 設定は GUI 版から独立させる。GUI 版のファイルを手でコピーし、直すのは「パス」「届かないキー」「evil への依存」の3種類だけにする（GUI 版との diff を小さく保つ）
 - term 版だけに必要なものは `inits/00-term.el` に集める
 - elpa は別に持つ。初回起動で自動インストールされる（ネット必要、数分かかる）
@@ -22,7 +22,7 @@
 
 ## 3. 汚染防止
 
-- 設定中に `~/.emacs.d` を残さない。確認は `grep -rn '~/\.emacs\.d' .emacs.d`（0 件）。`'\.emacs\.d'` だと `emacs-nw/.emacs.d` にもヒットする
+- 設定中に `~/.emacs.d` を残さない。確認は `grep -rn '~/\.emacs\.d' .emacs.d/init.el .emacs.d/early-init.el .emacs.d/inits .emacs.d/elisp .emacs.d/bin .emacs.d/css`（0 件。`elpa/` は対象外）。`'\.emacs\.d'` だと `emacs-nw/.emacs.d` にもヒットする
 - `--init-directory` のパスが存在しないと、Emacs はエラーなしで `~/.emacs.d`（GUI 版）に黙ってフォールバックする。起動後は `C-h v user-emacs-directory` で emacs-nw 側を指していることを確認する
 - term 版を使ったあと、dotfiles リポジトリで `git status` が clean であることを確認する
 - `.gitignore` はホワイトリスト方式。管理対象が増えるステップで1行ずつ足す
@@ -33,7 +33,7 @@
 |---|---|---|
 | `C-/` | `C-_` | 区別不可（undo と同一） |
 | `C-:` | `:`（self-insert） | 届かない |
-| `C-@` | `C-@`（= `C-SPC`、set-mark） | 届くが `C-SPC` と同じ |
+| `C-@` | `C-@`（= `C-SPC`、set-mark） | `C-SPC` と同じ。`C-@` に割り当てると set-mark を潰す |
 | `C-<tab>` | `TAB` | 届かない |
 | Return に修飾キーを付けた入力 | `RET`（3回の試行とも） | 届かない |
 | `Home` `PgUp` `Insert` | `<home>` `<prior>` `<insert>` | 使える |
@@ -63,11 +63,21 @@
 | `<muhenkan>`（company-abort） | 廃止（標準の `C-g`） | 06-company |
 | `<hiragana-katakana>`、`<f13>`（入力切替） | 標準の `C-\` | 07-mozc |
 | `s-m`、`s-d`、`s-t`（mozc の設定、単語登録、辞書ツール） | `C-c j c`、`C-c j w`、`C-c j d` | 07-mozc |
-| `C-/`、`C-_` | `C-_`（標準の undo）。redo は `M-_` | 00-term |
+| `C-/`（undo-fu-only-redo） | `M-_`。undo は `C-_` のまま | 09-edit |
+| `C-@`、`C-M-@`（expand-region） | `C-@`、`C-c -`（`C-SPC` は使わないので、`C-@` を expand-region に割り当てる） | 09-edit |
+| `S-<return>`（toggle-scratch-buffer） | `C-c z` | 09-edit |
+| `<f10>`（my-git-status） | `C-c g` | 08-functions |
+| `<muhenkan>`（my-quit-dwim、hydra の終了） | `C-]`（Keychron のマクロ。`<muhenkan>` の束縛も残す）。GUI 版と同じく normal/emacs の切替つき | 03-evil、80-hydra-navication |
+| `<henkan>`（my-hydra-dired） | `C-^`（Keychron のマクロ。`<henkan>` の束縛も残す）。hydra-dired の中では `C-^` と `<henkan>` が hydra-work | 03-evil、80-hydra-navication |
+| `<f11>`、`<f13>`、`<f14>` | 廃止（`<f11>` は WM、`<f13>`・`<f14>` は Keychron 用） | 08-functions |
 | （GUI にはない） | `C-x j`（dired-jump） | 00-term |
 
-- 脱出は標準の `C-g`
-- `F10`、`F11` は割り当てない
+- 脱出は標準の `C-g`。万能 ESC（`my-quit-dwim`）は GUI 版と同じで、`C-]` と `<muhenkan>` に割り当てる（`C-g` 案は不採用）
+- evil: TTY では `evil-esc` が emacs state の ESC を Meta prefix にするので、`03-evil.el` に `my-evil-esc-in-emacs-state`（advice）を置いて、単独の ESC を `[escape]` にする。`evil-want-C-i-jump` は nil（TAB と `C-i` が同じ信号のため）
+- `my-restart-emacs`（hydra-dired の `r`）は、`emacs-start.sh`（GUI 版を起動する）ではなく、`bin/emacs-nw-start.sh` で term 版を起動し直す。hydra-dired の `.`、`i`、`e` は emacs-nw 側を指す
+- `bin/`、`css/` は GUI 版からコピーし、`~/.emacs.d` を指す記述は `locate-user-emacs-file` に直した（`60-markdown`、`70-easy-hugo`、`markdown-utils`、`evil-leader-tools`）
+- `F10`、`F11` は端末と WM が先に受け取るので、割り当てない
+- `F13` は gnome-terminal 経由で fcitx の mozc に取られる（mozc 本体の設定に F13 を追加してあるため）。term では使わず、`C-\` に統一する
 
 ## 6. ステップ
 
@@ -76,10 +86,23 @@
 | 0 | `init-mini.el` を TTY 用に削った `init.el` | 済 |
 | 1 | クリップボード連携（xclip） | 済 |
 | 2 | 基本一式を GUI 版と同じ構造で入れる。`early-init.el`、`init.el`、`inits/` の `00-base`、`04-ivy`、`05-counsel`、`06-company`、`07-mozc`、`30-ui`、`30-utils`、`40-dired`、term 専用の `00-term` | 今回 |
-| 3 | 残りの GUI の inits を、グループごとに足す（git、functions、edit、evil と hydra 系、howm、markdown など） | 未 |
+| 3 | 残りの GUI の inits を、グループごとに足す | 下記 |
 | 4 | 連番の振り直し | 最後に |
 
 ファイル名と番号は GUI 版のまま。連番は落ち着いてから自分で振り直す。
+
+### Step 3 のグループ
+
+| 順 | グループ | 内容 | 状態 |
+|---|---|---|---|
+| A | `08-functions`、`09-edit` | `my-launch-gnome-terminal`、F キー、`electric-pair-mode`、undo-fu、expand-region、scratch の保存 | 済 |
+| B | `50-howm`、`60-markdown`、`99-calendar` | 実作業に直結 | 済 |
+| C | `02-git`、`10-makefile`、`20-flymake`、`30-selected` | dired の `t`、`[`、`]`、`b`、`p` が動くようになる | 済 |
+| D | `03-evil`、`80-hydra-navication`、`80-hydra-browse` | evil と hydra。独自のキー設計が詰まっているので前倒し | 済 |
+| E | `70-*`、`90-darkroom` | easy-hugo、neomutt、neotree、translate、yatex | 済 |
+| F | `01-dashboard`、`90-xsrv-deploy` | dashboard は表示の確認が要る。xsrv-deploy はサーバーへ送るので、慎重に | 未（`.elc` の一覧に無い） |
+
+`elisp/` のファイルは GUI 版からコピーする。`my-php-mode.el`、`my-csv-mode.el`（09-edit の `:mode`）、`dired-permission-help.el`（40-dired）が最初の対象。コピーしたら `~/.emacs.d` の文字列がないことを確認する。
 
 ### Step 2 の確認項目
 
@@ -93,22 +116,21 @@
 
 GUI 版の設定のまま持ち込んだ。崩れたら、そのファイルの該当部分を外す。
 
-- `30-ui.el`: `nerd-icons-dired`（端末のフォントにアイコンが無いと豆腐になる）、`doom-modeline` のアイコン、`nyan-mode`
+- `30-ui.el`: `nerd-icons-dired`（端末のフォントにアイコンが無いと豆腐になる）、`doom-modeline` のアイコン。`nyan-mode` は動かなかったのでコメントアウトした
 - `06-company.el`: `company-dot-icons-margin`
-- `07-mozc.el`: 候補は `'overlay`（`display-graphic-p` で切り替わる）。カーソル色の leaf は evil が無いので動かない
+- `07-mozc.el`: 候補は `'overlay`（`display-graphic-p` で切り替わる）。入力状態はモードラインの「あ」で見る。カーソル色の leaf は evil が無いので動かない
 - `40-dired.el`: `elisp/dired-permission-help.el`、`my-launch-gnome-terminal`、`my-open-tig` などは、まだ term 側に無い（キーを押すとエラーになる）
 - `00-base.el`: GUI 版にある `delete-selection-mode` は無い（init-mini にだけあった）
 
 ## 7. 未決事項
 
-- evil を入れるか（推奨: Step 3 の後半で判断。`07-mozc.el` の cursor 色の leaf は evil が前提）
 - `my-toggle-input-method` は、evil が入るまでキーに割り当てない（`C-\` を使う）
 
 ## 8. Phase A: GUI 版の掃除
 
 term 版より先に行う。GUI 版の設定から、端末・Keychron 実験の混入分を取り除く。
 
-- [x] Keychron の無変換マクロを撤去（`<muhenkan>` が届くことを確認）
+- [x] Keychron の無変換マクロを撤去（`<muhenkan>` が届くことを確認）。のちに、term 用として `C-]`・`C-^` を送るマクロを設定し直した（第2章の例外）
 - [x] `gui-cleanup.patch` を適用
   - `C-]` 関連 5 か所（`03-evil.el` 3、`80-hydra-navication.el` 2）
   - `my-evil-esc-in-emacs-state` の advice
@@ -151,3 +173,15 @@ term 版より先に行う。GUI 版の設定から、端末・Keychron 実験�
 - 2026-11-25: KeePassXC のグローバル自動入力を `Ctrl+Shift+K` に変更した（gnome-terminal の貼り付け `Ctrl+Shift+V` と衝突していたため）。タスクバーのアイコンは `Icon=emacs` のままにする
 - 2026-11-26: 最終形を GUI 版とほぼ同等の構造にする。基本一式（Step 2）を GUI 版と同じ番号のまま一気に入れ、残りはグループ単位で足す。連番の振り直しは最後
 - 2026-11-26: 届かないキーは各ファイルの `:bind` の該当行だけ直し、対応表を上記 5 に残す。term 専用のものは `00-term.el` に集める
+- 2026-11-26: Step 2 を導入。`nyan-mode` は動かなかったので `30-ui.el` でコメントアウト
+- 2026-11-26: F13 が端末側の mozc を起動するのは、mozc 本体の設定に F13 を追加してあり、gnome-terminal が fcitx 経由でそれを拾うため。term では `C-\` に統一し、現状のままにする
+- 2026-11-26: term ではカーソル色による状態表示はしない（入力状態はモードラインの「あ」）。03-evil を入れるときに `*my-mozc-cursor` を GUI 専用にする
+- 2026-11-26: Step 3 をグループ A〜E に分ける。`C-@` は `C-SPC` と同じ信号なので、expand-region は `C-c =`、`C-c -` に移す
+- 2026-11-26: 【evil は入れる】`03-evil` と `80-hydra-navication` に独自のキー設計が詰まっているため、グループ D を前倒しする。万能 ESC は `C-]`（のちに `C-g` に変更）、hydra-dired は `C-c d`、`*my-mozc-cursor` は GUI 専用（`:if (display-graphic-p)`）にした
+- 2026-11-26: `C-c =` は押しにくいので、expand-region を `M-@` に変更したが、うまく動かなかった
+- 2026-11-26: `my-restart-emacs` が GUI 版に戻ってしまうので、term 版では再起動を直す（`gtk-launch` 案は採らず、`bin/emacs-nw-start.sh` 方式になった）
+- 2026-11-26: （不採用）万能 ESC（`my-quit-dwim`）を `C-g` に割り当てる案。normal/emacs の切替は ESC がやるので外し、最後は `keyboard-quit` にする。mozc-mode-map の上書きと evil の motion state の上書きは不要（evil は素の `C-g` を割り当てておらず、mozc は割り当てのないキーを既定の割り当てに戻す）。mark の代わりは normal state の `@`（`evil-visual-char`）
+- 2026-11-26: `C-SPC` は使っていないので、expand-region は `C-@` にする（`C-@` と `C-SPC` は TTY で同じ信号）。縮小の単独キーは `C-c -` のまま。evil の normal state では `@` が `evil-visual-char` なので、繰り返しの `@` は evil 導入後に再確認する
+- 2026-11-27: 万能 ESC は `C-]`（Keychron のマクロ）と `<muhenkan>` に、変換は `C-^`（同）と `<henkan>` に決定。GUI 版にも同じ割り当てを入れた。「GUI を汚さない」原則の、意図した例外
+- 2026-11-27: inits の残りを一括導入した（`01-dashboard` と `90-xsrv-deploy` を除く）。dired の `.`、`i`、`e` は emacs-nw 側を指す
+- 2026-11-27: `bin/`、`css/` を GUI 版からコピーし、`~/.emacs.d` を指す記述を `locate-user-emacs-file` に直した。`.gitignore` に `bin/`、`css/` を追加
