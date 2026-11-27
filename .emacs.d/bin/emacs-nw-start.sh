@@ -5,4 +5,4 @@
 # 使われている場所: emacs-term.desktop の Exec
 
 pkill -x emacs
-exec gnome-terminal --maximize -- zsh -ic 'exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
+exec gnome-terminal --app-id local.emacsnw.Terminal --maximize -- zsh -ic 'exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
