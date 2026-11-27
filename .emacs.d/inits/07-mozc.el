@@ -10,7 +10,7 @@
 (leaf mozc
   :ensure t
   :hook (after-init-hook . mozc-mode)
-  :bind (("M-]"     . my-toggle-mozc)
+  :bind (("<f10>"   . my-toggle-mozc)
 	 ("C-c j c" . my-mozc-config)
          ("C-c j w" . my-mozc-word-regist)
          ("C-c j d" . my-mozc-dictionary-tool)

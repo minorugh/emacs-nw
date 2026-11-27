@@ -65,7 +65,7 @@
    ("[" my-make-auto-commit)
    ("]" my-make-git)
    ("-" git-peek)
-   ("g" counsel-git-grep)
+   ("g" my-git-status)
    ("t" my-open-tig)
    ("C-^" my-hydra-work)
    ("<henkan>" my-hydra-work)
