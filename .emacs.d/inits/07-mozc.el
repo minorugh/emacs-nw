@@ -10,7 +10,8 @@
 (leaf mozc
   :ensure t
   :hook (after-init-hook . mozc-mode)
-  :bind (("C-c j c" . my-mozc-config)
+  :bind (("M-]"     . my-toggle-mozc)
+	 ("C-c j c" . my-mozc-config)
          ("C-c j w" . my-mozc-word-regist)
          ("C-c j d" . my-mozc-dictionary-tool)
          (:mozc-mode-map
@@ -26,11 +27,19 @@
   :preface
   ;; Mozc Helper Commands
   ;; ---------------------------------------------------
-  (defun my-toggle-input-method ()
-    "Toggle input method only when in Emacs state."
+  (defun my-toggle-mozc ()
+    "Activate Mozc if inactive, deactivate if active (Emacs state only)."
     (interactive)
     (when (evil-emacs-state-p)
-      (toggle-input-method)))
+      (if current-input-method
+          (deactivate-input-method)
+	(activate-input-method "japanese-mozc"))))
+
+  ;; (defun my-toggle-input-method ()
+  ;;   "Toggle input method only when in Emacs state."
+  ;;   (interactive)
+  ;;   (when (evil-emacs-state-p)
+  ;;     (toggle-input-method)))
 
   (defun mozc-insert-str (str)
     "Commit current preedit and insert STR immediately."

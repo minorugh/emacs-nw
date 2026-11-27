@@ -112,16 +112,15 @@
   ;; ------------------------------------------------------------
   ;;  External Tools / System
   ;; ------------------------------------------------------------
-  (defun my-restart-emacs ()
-    "Save buffers, stop server, kill this Emacs, then launch emacs-nw-start.sh."
-    (interactive)
-    (save-some-buffers t)
-    (server-mode -1)
-    (call-process "bash" nil nil nil "-c"
-                  (concat "nohup "
-                          (expand-file-name "bin/emacs-nw-start.sh" user-emacs-directory)
-                          " &>/dev/null &"))
-    (kill-emacs))
+(defun my-restart-emacs ()
+  "Save buffers, then restart term Emacs via emacs-nw-start.sh."
+  (interactive)
+  (save-some-buffers t)
+  (call-process "setsid" nil 0 nil "-f" "bash" "-c"
+                (format "while kill -0 %d 2>/dev/null; do sleep 0.1; done; exec %s"
+                        (emacs-pid)
+                        (expand-file-name "bin/emacs-nw-start.sh" user-emacs-directory)))
+  (kill-emacs))
 
   (defun my-make-launch-cron ()
     "Open the Makefile in `dotfiles/cron` to immediately launch the target picker."
