@@ -27,7 +27,6 @@
           ("@"      . evil-visual-char)
           ("v"      . evil-visual-line)
           ("?"      . evil-cheat-sheet)
-          ([home]   . dashboard-toggle)
           ([escape] . my-evil-toggle-state))
          (:evil-visual-state-map
           ([prior]  . er/expand-region)    ; Use PgUp to expand region
@@ -211,9 +210,12 @@
         (evil-normal-state)
         (my-evil-echo-state))))
 
+  ;; GUI: <muhenkan>、TTY: Keychron のマクロが送る M-]
+  ;; C-] は evil の state マップに負けるため、counsel の :bind ではなくここで束縛する
   (with-eval-after-load 'evil
     (evil-define-key '(normal insert visual emacs) 'global
-      (kbd "C-]")       #'my-quit-dwim
+      (kbd "C-]")        #'counsel-switch-buffer
+      (kbd "M-]")        #'my-quit-dwim
       (kbd "<muhenkan>") #'my-quit-dwim)))
 
 
