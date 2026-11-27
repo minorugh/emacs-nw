@@ -14,16 +14,13 @@
     (evil-normal-state))
   (hydra-dired/body))
 
-;; GUI: <henkan>、TTY: Keychron のマクロが送る M-^
 (with-eval-after-load 'evil
   (evil-define-key '(normal insert visual emacs) 'global
-    (kbd "M-^")      #'my-hydra-dired
+    (kbd "C-^")      #'my-hydra-dired
     (kbd "<henkan>") #'my-hydra-dired))
-
 
 (leaf *hydra-dired
   :after evil
-  ;; :bind (("C-c d" . my-hydra-dired))
   :init
   (defvar my-cron-hint
     (concat (propertize "^" 'face 'hydra-face-blue) "cron"))
@@ -70,11 +67,11 @@
    ("-" git-peek)
    ("g" counsel-git-grep)
    ("t" my-open-tig)
-   ("M-^" my-hydra-work)
+   ("C-^" my-hydra-work)
    ("<henkan>" my-hydra-work)
    ("q" top-level)
-   ("<muhenkan>" nil)
-   ("M-]" nil))
+   ("C-]" nil)
+   ("<muhenkan>" nil))
   :preface
   ;; ------------------------------------------------------------
   ;;  File / Directory Helpers
@@ -243,7 +240,7 @@ create a howm memo, paste the clipboard, then close the Simplenote window."
    ("2" my-webp-to-jpg)
    ("_" my-hydra-dired)
    ("q" top-level)
-   ("M-]" nil)
+   ("C-]" nil)
    ("<muhenkan>" nil))
   :preface
   ;; ------------------------------------------------------------
