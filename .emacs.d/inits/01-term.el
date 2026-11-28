@@ -33,7 +33,8 @@
 ;; ============================================================
 
 (keymap-global-set "C-x j" #'dired-jump)
-
+(keymap-global-set "M-c"   #'kill-ring-save)
+(keymap-global-set "M-v"   #'yank)
 
 ;; Local Variables:
 ;; byte-compile-warnings: (not free-vars unresolved)
