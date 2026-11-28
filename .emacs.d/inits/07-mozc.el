@@ -10,8 +10,9 @@
 (leaf mozc
   :ensure t
   :hook (after-init-hook . mozc-mode)
-  :bind (("<f10>"   . my-toggle-input-method)
-         ("C-c j c" . my-mozc-config)
+  :bind* (("<hiragana-katakana>" . my-toggle-input-method)
+          ("<f13>"               . my-toggle-input-method))
+  :bind (("C-c j c" . my-mozc-config)
          ("C-c j w" . my-mozc-word-regist)
          ("C-c j d" . my-mozc-dictionary-tool)
          (:mozc-mode-map
