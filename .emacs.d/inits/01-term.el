@@ -57,7 +57,7 @@
 ;;   - 通常の gnome-terminal から Emacs を起動すると、F13 は fcitx に取られて Emacs に届かない。
 ;;     必ず emacs-nw-start.sh (emacs-term.desktop) から起動する。
 ;;   - 確認方法: F13 を押して C-h l (view-lossage)。<f13> でなく ESC [ 2 5 ~ と出たら未解釈。
-;;   - F10 の割り当て (07-mozc.el) は、F13 が使えない場合の保険として残してある。
+
 (define-key input-decode-map "\e[25~" [f13])
 
 
