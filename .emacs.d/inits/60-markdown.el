@@ -72,7 +72,7 @@
   :commands my-howm-fix-code-comments gen-toc-term)
 
 (defun my-howm-fix-after-super-save (&rest _)
-  "super-save 後に howm バッファのコードブロック内コメントを修正する."
+  "Super-save 後に howm バッファのコードブロック内コメントを修正する."
   (when (and (eq major-mode 'howm-mode)
              (buffer-file-name))
     (message "howm-fix running: %s" (buffer-file-name))
