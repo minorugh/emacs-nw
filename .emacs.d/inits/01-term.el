@@ -37,7 +37,7 @@
 (keymap-global-set "M-v"   #'yank)
 
 ;; ============================================================
-;;  F13  (make F13 usable in the terminal)
+;;  F13 / F14  (make F13 and F14 usable in the terminal)
 ;; ============================================================
 ;; 目的
 ;;   GUI 版と同じ F13 で、mozc の起動・切り替え(my-toggle-input-method)を行う。
@@ -59,6 +59,13 @@
 ;;   - 確認方法: F13 を押して C-h l (view-lossage)。<f13> でなく ESC [ 2 5 ~ と出たら未解釈。
 
 (define-key input-decode-map "\e[25~" [f13])
+(define-key input-decode-map "\e[26~" [f14])
+
+;; 注) 他の F キーも、同じ方法で tty から使える。
+;;   - F13 (ESC [ 25 ~) と F14 (ESC [ 26 ~) は動作確認済み
+;;   - F15 以降は、xterm の規則なら F15=28、F16=29、F17=31、F18=32、F19=33、F20=34 (未確認)
+;;   - F21〜F24 は端末によって並びが違うので、定義する前に C-h l で実際の並びを確かめる
+;;   - 足すときは F13 と同じ形で1行: (define-key input-decode-map "\e[28~" [f15])
 
 
 ;; Local Variables:
