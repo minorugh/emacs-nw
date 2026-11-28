@@ -22,7 +22,6 @@
          ("<f7>"  . my-calendar-toggle)        ; see 99-calendar.el
          ("<f8>"  . my-darkroom-toggle)        ; see 90-darkroom.el
          ("<f9>"  . display-line-numbers-mode) ; built-in
-         ("<f10>" . my-toggle-mozc)            ; see 05-mozc.el
          ("<f12>" . toggle-emacs))
 
   :preface

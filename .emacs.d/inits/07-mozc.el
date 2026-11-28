@@ -10,8 +10,8 @@
 (leaf mozc
   :ensure t
   :hook (after-init-hook . mozc-mode)
-  :bind (("<f10>"   . my-toggle-mozc)
-	 ("C-c j c" . my-mozc-config)
+  :bind (("<f10>"   . my-toggle-input-method)
+         ("C-c j c" . my-mozc-config)
          ("C-c j w" . my-mozc-word-regist)
          ("C-c j d" . my-mozc-dictionary-tool)
          (:mozc-mode-map
@@ -27,19 +27,17 @@
   :preface
   ;; Mozc Helper Commands
   ;; ---------------------------------------------------
-  (defun my-toggle-mozc ()
-    "Activate Mozc if inactive, deactivate if active (Emacs state only)."
+  (defun my-toggle-input-method ()
+    "Normal state: switch to Emacs state and turn Mozc on.
+Emacs state: toggle input method.
+The normal state branch relies on `my-emacs-state-mozc' (evil config);
+it is shared with the `i' key, so keep the two in sync."
     (interactive)
-    (when (evil-emacs-state-p)
-      (if current-input-method
-          (deactivate-input-method)
-	(activate-input-method "japanese-mozc"))))
-
-  ;; (defun my-toggle-input-method ()
-  ;;   "Toggle input method only when in Emacs state."
-  ;;   (interactive)
-  ;;   (when (evil-emacs-state-p)
-  ;;     (toggle-input-method)))
+    (cond
+     ((evil-normal-state-p)
+      (my-emacs-state-mozc))
+     ((evil-emacs-state-p)
+      (toggle-input-method))))
 
   (defun mozc-insert-str (str)
     "Commit current preedit and insert STR immediately."
@@ -75,15 +73,18 @@
   :after mozc
   :require t
   :init
-  (setq mozc-candidate-style (if (display-graphic-p) 'posframe 'overlay))
+  (setq mozc-candidate-style 'overlay)
   :config
   (custom-set-faces
-   '(mozc-cand-posframe-normal-face
+   '(mozc-cand-overlay-normal-face
      ((t (:background "#1E2029" :foreground "#F8F8F2" :weight normal))))
-   '(mozc-cand-posframe-focused-face
+   '(mozc-cand-overlay-focused-face
      ((t (:background "#393F60" :foreground "#C7C9D1" :weight bold))))
-   '(mozc-cand-posframe-footer-face
-     ((t (:background "#262626" :foreground "#454D73" :height 0.9))))))
+   '(mozc-cand-overlay-footer-face
+     ((t (:background "#262626" :foreground "#454D73" :height 0.9))))
+   )
+  (dolist (f (apropos-internal "^mozc-cand" 'facep))
+    (set-face-attribute f nil :underline nil :overline nil :box nil)))
 
 
 ;; ============================================================
@@ -91,7 +92,6 @@
 ;; ============================================================
 
 (leaf *my-mozc-cursor
-  :if (display-graphic-p)
   :after (mozc evil)
   :config
   (setq my-mozc-cursor-color-alist
@@ -109,9 +109,12 @@
     (cancel-timer my-mozc-cursor-timer))
   (setq my-mozc-cursor-timer
         (run-with-idle-timer 0.1 t #'my-mozc-cursor-color-update))
+  (add-hook 'kill-emacs-hook
+            (lambda () (send-string-to-terminal "\e]112\a")))
 
   :preface
   (defvar my-mozc-cursor-timer nil)
+  (defvar my-mozc-last-cursor-color nil)
 
   (defun my-mozc-track-input-mode (return-value &rest _)
     "Track mozc input mode changes."
@@ -121,17 +124,18 @@
           (setq my-mozc-current-input-mode mode)))))
 
   (defun my-mozc-cursor-color-update ()
-    "Set cursor color according to current Evil state and Mozc mode."
-    (set-cursor-color
-     (or (cdr (assq (cond
-                     ((evil-visual-state-p) 'visual)   ; 最初に評価
-                     ((evil-normal-state-p) 'normal)
-                     ((and buffer-read-only
-                           (not inhibit-read-only)) 'read-only)
-                     ((not mozc-mode) 'direct)
-                     (t my-mozc-current-input-mode))
-                    my-mozc-cursor-color-alist))
-         (frame-parameter nil 'foreground-color)))))
+    "Send cursor color to the terminal by OSC 12 when it changes."
+    (let ((color (cdr (assq (cond
+                             ((evil-visual-state-p) 'visual)
+                             ((evil-normal-state-p) 'normal)
+                             ((and buffer-read-only
+                                   (not inhibit-read-only)) 'read-only)
+                             ((not mozc-mode) 'direct)
+                             (t my-mozc-current-input-mode))
+                            my-mozc-cursor-color-alist))))
+      (when (and color (not (equal color my-mozc-last-cursor-color)))
+        (setq my-mozc-last-cursor-color color)
+        (send-string-to-terminal (format "\e]12;%s\a" color))))))
 
 
 ;; Local Variables:
