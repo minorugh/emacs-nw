@@ -15,7 +15,7 @@
 ;;; Code:
 
 ;; Include an executable perl script
-(defvar my-sen-script (locate-user-emacs-file "bin/sen_cleanup.pl")
+(defvar my-sen-script (expand-file-name "~/.emacs.d/bin/sen_cleanup.pl")
   "Path of sen_cleanup.pl.")
 
 ;;;###autoload

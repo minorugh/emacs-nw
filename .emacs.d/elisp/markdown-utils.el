@@ -29,7 +29,7 @@ Otherwise process whole file via Perl."
                (string-match (expand-file-name "~/Dropbox/howm/.*\\.md$")
                              buffer-file-name))
       (call-process "perl" nil nil nil
-                    (locate-user-emacs-file "bin/howm-fix-code-comments.pl")
+                    (expand-file-name "~/.emacs.d/bin/howm-fix-code-comments.pl")
                     buffer-file-name)
       (revert-buffer t t t)
       (message "howm-fix-code-comments: done"))))
@@ -44,7 +44,7 @@ Otherwise process whole file via Perl."
     (start-process
      "gentoc" nil "gnome-terminal" "--" "bash" "-c"
      (format "perl %s %s; read"
-             (shell-quote-argument (locate-user-emacs-file "bin/gen_toc.pl"))
+             (shell-quote-argument (expand-file-name "~/.emacs.d/bin/gen_toc.pl"))
              (shell-quote-argument (buffer-file-name))))))
 
 
