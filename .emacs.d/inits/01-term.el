@@ -32,9 +32,9 @@
 ;;  Keys
 ;; ============================================================
 
-(keymap-global-set "C-x j" #'dired-jump)
-(keymap-global-set "M-c"   #'kill-ring-save)
-(keymap-global-set "M-v"   #'yank)
+;; (keymap-global-set "C-x j" #'dired-jump)
+;; (keymap-global-set "M-c"   #'kill-ring-save)
+;; (keymap-global-set "M-v"   #'yank)
 
 ;; ============================================================
 ;;  F13 / F14  (make F13 and F14 usable in the terminal)
