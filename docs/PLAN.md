@@ -13,7 +13,7 @@
 
 ## 2. 方針
 
-- 起動: `emacs-term.desktop`（dotfiles 側）の Exec が `bin/emacs-nw-start.sh` を呼ぶ。スクリプトは `pkill -x emacs` で動いている Emacs を止めてから、gnome-terminal で `zsh -ic` 経由で起動する（絶対パスの `--init-directory` つき）。別の端末の `emacs -nw` も止まる。desktop の変更は再ログインで反映される
+- 起動: `emacs-term.desktop`（dotfiles 側）の Exec が `bin/emacs-nw-start.sh` を呼ぶ。スクリプトは `pkill -x emacs` で動いている Emacs を止めてから、専用 app-id `local.emacsnw.Terminal` の gnome-terminal（fcitx を通さないサーバー。F13 を fcitx に取られないため。定義は dotfiles の `.local/share/dbus-1/services/`）で `zsh -ic` 経由で起動する（絶対パスの `--init-directory` つき）。別の端末の `emacs -nw` も止まる。desktop の変更は再ログインで反映される
 - GUI 版（`~/src/github.com/minorugh/dotfiles/.emacs.d`）には手を入れない。例外が3つある: (1) Keychron のマクロで、無変換を `C-]`、変換を `C-^` として送り、GUI 版にも同じ割り当てを入れた（第5章）。(2) GUI 版の `05-counsel.el` を `C-c b` にそろえた。(3) GUI 用の `emacs-start.sh` にも `pkill -x emacs` を足した
 - 設定は GUI 版から独立させる。GUI 版のファイルを手でコピーし、直すのは「パス」「届かないキー」「evil への依存」の3種類だけにする（GUI 版との diff を小さく保つ）
 - term 版だけに必要なものは `inits/01-term.el` に集める（`00-term.el` から改名。`01-dashboard` は term で使わないので、01 番を使う。暫定ではなく恒久の置き場所なので、`00-base.el` には統合しない）
@@ -80,7 +80,7 @@
 - `my-restart-emacs`（hydra-dired の `r`）は、`emacs-start.sh`（GUI 版を起動する）ではなく、`bin/emacs-nw-start.sh`（gnome-terminal、`pkill -x emacs` つき）で term 版を起動し直す。hydra-dired の `.`、`i`、`e` は emacs-nw 側を指す
 - `bin/`、`css/` は GUI 版からコピーし、`~/.emacs.d` を指す記述は `locate-user-emacs-file` に直した（`60-markdown`、`70-easy-hugo`、`markdown-utils`、`evil-leader-tools`）
 - `F11` は WM が先に受け取るので、割り当てない
-- `F13` は gnome-terminal 経由で fcitx の mozc に取られる（mozc 本体の設定に F13 を追加してあるため）。term では使わず、`C-\` と `F10` で切り替える。F13 の抑止は宿題（第7章）
+- `F13` は gnome-terminal 経由で fcitx の mozc に取られる（mozc 本体の設定に F13 を追加してあるため）。専用 app-id の端末で抑止済み（第10章 2026-11-28）。専用端末では F13 は `^[[25~` として端末に届くが、Emacs は `<f13>` と解釈しないので、term では使わず、`C-\` と `F10` で切り替える
 
 ### term 専用の差分（キー以外を含む、GUI 版のファイルとの違い）
 
@@ -94,7 +94,8 @@
 | `80-hydra-navication.el` | `my-restart-emacs` が `bin/emacs-nw-start.sh`、`.`・`i`・`e` が emacs-nw 側 |
 | `60-markdown`、`70-easy-hugo`、`70-translate`、`markdown-utils`、`evil-leader-tools` | `~/.emacs.d` を `locate-user-emacs-file` に |
 | `init.el`、`early-init.el` | パスの調整、`Emacs ready` を `run-with-timer` で遅らせる、フォント・ウィンドウ指定を外す |
-| `bin/emacs-nw-start.sh` | gnome-terminal で起動、`pkill -x emacs` |
+| `bin/emacs-nw-start.sh` | 専用 app-id の gnome-terminal で起動、`pkill -x emacs` |
+| `.local/share/dbus-1/services/local.emacsnw.Terminal.service`（dotfiles 側） | 専用 app-id の gnome-terminal サーバーを、`GTK_IM_MODULE=gtk-im-context-simple`（fcitx を通さない）で起動する定義。`make emacs-start` で symlink |
 
 ## 6. ステップ
 
@@ -141,11 +142,11 @@ GUI 版の設定のまま持ち込んだ。崩れたら、そのファイルの�
 
 ## 7. 未決事項と宿題
 
-- **F13 の抑止（宿題）:** term では F13 が端末側の fcitx の mozc を起動する。候補は、端末だけ fcitx を通さずに起動する（gnome-terminal の別インスタンスに `GTK_IM_MODULE=none` を渡す）、または mozc 本体のキー設定から F13 を外す（GUI の Keychron は別のキーに）。どちらも未確認
 - **`[home]`:** `03-evil.el` の `[home] . dashboard-toggle` が、term では関数がなくエラーになる。term 版だけ削除する案
 - **`90-xsrv-deploy`:** 246 行目の `~/.emacs.d/bin/xsrv-backup-smart.sh` は、GUI 側のスクリプトを実行している（term の `bin/` には無い）。term から deploy する予定はないので、term から外す案を確認中
 - **`doom-one`:** `30-ui.el` に doom-dracula 向けの色の上書きがあれば、見え方を確認する
 - `my-toggle-input-method` は、term では `my-toggle-mozc`（`F10`）に置き換えた（解決済み）
+- F13 の抑止は、専用 app-id の gnome-terminal（fcitx を通さない）で解決した（解決済み）
 
 ## 8. Phase A: GUI 版の掃除
 
@@ -214,3 +215,5 @@ term 版より先に行う。GUI 版の設定から、端末・Keychron 実験�
 - 2026-11-27: term 版の theme を `doom-one` にした（GUI の `doom-dracula` と区別するため）
 - 2026-11-27: `00-term.el` は暫定ではなく、term 専用の置き場所なので、`00-base.el` に統合せず、`01-term.el` に改名して残す
 - 2026-11-27: `90-xsrv-deploy` を導入した（動作は問題なし）。term から deploy する予定はなく、246 行目に `~/.emacs.d` の参照が残るので、term から外す案を確認中
+- 2026-11-28: F13 が端末側の mozc を起動する問題は、emacs-nw 専用の app-id `local.emacsnw.Terminal` の gnome-terminal サーバーを、fcitx を通さない `GTK_IM_MODULE=gtk-im-context-simple` で起動して防いだ（D-Bus のサービス定義を dotfiles の `.local/share/dbus-1/services/` に置き、`make emacs-start` で symlink。`emacs-nw-start.sh` が `--app-id` で指定）。mozc 本体の設定から F13 を外す案は、GUI の Keychron に影響するので採らなかった
+- 2026-11-28: 専用端末では F13 が `^[[25~` として届くが、Emacs は `<f13>` と解釈しないので、`07-mozc.el` に F13 の割り当ては入れない（`C-\` と `F10` のまま）
