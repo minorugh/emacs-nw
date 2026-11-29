@@ -1,4 +1,4 @@
-;;; 01-term.el --- Settings only for the terminal version. -*- lexical-binding: t -*-
+;;; 00-term.el --- Settings only for the terminal version. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;; Everything that exists only in emacs-nw lives here.
 ;; The mapping from GUI keys to terminal keys is in docs/PLAN.md.
@@ -63,4 +63,4 @@
 ;; Local Variables:
 ;; byte-compile-warnings: (not free-vars unresolved)
 ;; End:
-;;; 01-term.el ends here
+;;; 00-term.el ends here

@@ -1,4 +1,4 @@
-;;; 00-base.el --- Better default configurations. -*- lexical-binding: t -*-
+;;; 01-base.el --- Better default configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
 ;;; Code:
@@ -191,4 +191,4 @@
 ;; Local Variables:
 ;; byte-compile-warnings: (not free-vars unresolved)
 ;; End:
-;;; 00-base.el ends here
+;;; 01-base.el ends here
