@@ -27,6 +27,13 @@
 (setq interprogram-cut-function   #'my-xclip-copy
       interprogram-paste-function #'my-xclip-paste)
 
+;; ============================================================
+;;  Window Title  (let Emacs set the gnome-terminal title)
+;; ============================================================
+
+(setq xterm-set-window-title t)
+(setq frame-title-format '("%b - GNU Emacs (TTY) at " system-name))
+
 
 ;; ============================================================
 ;;  F13 / F14  (make F13 and F14 usable in the terminal)
