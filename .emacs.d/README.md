@@ -1,8 +1,3 @@
----
-layout: default
-title: Emacs Configuration for Terminal
----
-
 # Emacs Configuration for Terminal
 
 ## 1. はじめに
