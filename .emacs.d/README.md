@@ -125,9 +125,9 @@ GUI 版に手を入れたのは、次の4点だけです。
 pkill -x emacs
 
 if xrandr --listmonitors | grep -q '^ 1:'; then
-  exec gnome-terminal --app-id local.emacsnw.Terminal --geometry=+1920+0 --maximize -- zsh -ic '...'
+  exec gnome-terminal --app-id local.emacsnw.Terminal --hide-menubar --geometry=+1920+0 --maximize -- zsh -ic '...'
 else
-  exec gnome-terminal --app-id local.emacsnw.Terminal --maximize -- zsh -ic '...'
+  exec gnome-terminal --app-id local.emacsnw.Terminal --hide-menubar --maximize -- zsh -ic '...'
 fi
 ```
 
@@ -138,6 +138,7 @@ fi
 | `pkill -x emacs` | GUI 版が動いていれば、先に止めます。同時に動くと、どちらも `server-start` を呼び、履歴や Dropbox 上のファイルを同時に触るためです。名前が emacs の全プロセスを止めるので、別の端末で手で動かしている `emacs -nw` も止まります |
 | `xrandr --listmonitors` | 外部モニターがあれば、内蔵画面（横 1920）の右隣、`+1920+0` に最大化して起動します。外部モニターがなければ、位置を指定せず、内蔵画面で起動します。位置は起動オプションで渡します。起動後に動かすと、いったん内蔵画面に出てちらつきます |
 | `--app-id local.emacsnw.Terminal` | 専用の端末サーバーで起動します（「2.2. 専用 app-id の端末」参照） |
+| `--hide-menubar` | gnome-terminal のメニューバー（ファイル・編集など）を消します。このウィンドウだけに効きます |
 | `zsh -ic` | `.zshrc` の環境変数を引き継ぎます |
 | `GTK_IM_MODULE=none` | Emacs のプロセスにだけ渡します |
 | `--init-directory` | `user-emacs-directory` をこのリポジトリの `.emacs.d` に切り替えます。履歴、elpa、キャッシュは、すべてこちらに作られます |
@@ -163,6 +164,7 @@ GUI 版との違いは、次のとおりです。
 
 * フォント指定（Cica）、`undecorated`、最大化、右モニターへの配置を外しています。フォントとウィンドウの形は、端末が決めます
 * `menu-bar-lines` を 0 にします。`tool-bar-lines` と `vertical-scroll-bars` の指定は、端末にはないので外しています
+* gnome-terminal のメニューバーとスクロールバーは、Emacs のものではないので、`early-init.el` では消えません。メニューバーは起動スクリプトの `--hide-menubar`、スクロールバーは gsettings で消します（「6.3」参照）
 * 高速化の設定（`gc-cons-threshold`、`native-comp-jit-compilation`、`load-prefer-newer` など）と、`tmp/` への `custom-file` は、GUI 版と同じです
 
 ### 2.4. [init.el] メイン初期化
@@ -331,7 +333,35 @@ GUI 版は `set-cursor-color` でカーソルの色を変えますが、端末�
 
 `Ctrl+Shift+V` による貼り付けは、gnome-terminal の機能で、Emacs には貼り付けるテキストとして届きます。KeePassXC のグローバル自動入力は、これと衝突しないよう、`Ctrl+Shift+K` に変えています。
 
-### 6.2. その他
+### 6.2. ウィンドウタイトル
+
+端末の Emacs は、そのままではウィンドウのタイトルを設定せず、gnome-terminal の初期タイトル「端末」が残ります。`xterm-set-window-title` を `t` にして、Emacs にタイトルを設定させています。
+
+```elisp
+(setq xterm-set-window-title t)
+(setq frame-title-format '("%b - GNU Emacs (TTY) at " system-name))
+```
+
+タイトルは `frame-title-format` で作ります。`(TTY)` を足して、GUI 版と見分けられるようにしており、`*scratch* - GNU Emacs (TTY) at P1` のように、バッファ名つきで表示されます。この設定は端末の初期化より前に必要なので、`inits/` の最初に読まれる `00-term.el` に置いています。効かないときは、`early-init.el` に移すか、`emacs-nw-start.sh` の `gnome-terminal` に `--title` を付けます。
+
+### 6.3. gnome-terminal 側の設定（gsettings）
+
+gnome-terminal の設定は Emacs の外にあり、`gsettings` で変えます。値は dconf に保存され、リポジトリには入らないので、新しい環境でも実行が必要です。
+
+| 設定 | 目的 |
+|------|------|
+| `menu-accelerator-enabled false` | F10 を Emacs に届けます（「3.1」参照） |
+| `scrollbar-policy never` | プロファイルのスクロールバーを消します |
+
+スクロールバーは、プロファイルの設定です。UUID は環境ごとに違うので、`gsettings get org.gnome.Terminal.ProfilesList default` で取ります。同じプロファイルを使う他の gnome-terminal にも効きます。戻すときは、`set` を `reset` にして、末尾の値を外します。
+
+```bash
+gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")/ scrollbar-policy never
+```
+
+メニューバーは、設定ではなく、起動スクリプトの `--hide-menubar` で消しています（「2.1」参照）。`90-darkroom.el` は、darkroom に入るときに、このプロファイルの `font` を一時的に変えます（「8」参照）。
+
+### 6.4. その他
 
 * F13・F14 の読み替え（「3.3」参照）
 * `C-x j`（`dired-jump`）
@@ -357,6 +387,7 @@ GUI 側の `~/.emacs.d/bin/` を移動したり改名したりすると、ター
 |------|------|
 | `30-ui.el` | テーマを `doom-one` にしています（GUI 版は `doom-dracula`。見分けるためです）。`nyan-mode` は端末で動かないので、コメントアウトしています |
 | `30-utils.el` | `which-key-idle-delay` を 0.5 にしています（GUI 版は 0.0） |
+| `90-darkroom.el` | 文字の拡大は端末では効かないので、`gsettings` で gnome-terminal のフォントを大きくします。基準のフォント（`my-darkroom-term-font-base`）を拡大して設定し、出るとき（と Emacs の起動時・終了時）に基準へ戻します。倍率は `darkroom-text-scale-increase`（text-scale と同じ比率）です。基準は、端末のフォントと同じ値にしてください。同じプロファイルの他の端末も大きくなります |
 | `80-hydra-navication.el` | `my-restart-emacs` が `bin/emacs-nw-start.sh` を呼びます。`hydra-dired` の `.`、`i`、`e` が、ターミナル版のディレクトリを指します |
 | `60-markdown.el` ほか | `~/.emacs.d` を `locate-user-emacs-file` に変えています（「7」の Perl スクリプトを除く） |
 
