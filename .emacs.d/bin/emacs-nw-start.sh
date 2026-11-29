@@ -7,7 +7,7 @@
 # 使われている場所: emacs-term.desktop の Exec
 
 if xrandr --listmonitors | grep -q '^ 1:'; then
-  exec gnome-terminal --app-id local.emacsnw.Terminal --geometry=+1920+0 --maximize -- zsh -ic 'pkill -x emacs; while pgrep -x emacs > /dev/null; do sleep 0.1; done; exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
+  exec gnome-terminal --app-id local.emacsnw.Terminal --hide-menubar --geometry=+1920+0 --maximize -- zsh -ic 'pkill -x emacs; while pgrep -x emacs > /dev/null; do sleep 0.1; done; exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
 else
-  exec gnome-terminal --app-id local.emacsnw.Terminal --maximize -- zsh -ic 'pkill -x emacs; while pgrep -x emacs > /dev/null; do sleep 0.1; done; exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
+  exec gnome-terminal --app-id local.emacsnw.Terminal --hide-menubar --maximize -- zsh -ic 'pkill -x emacs; while pgrep -x emacs > /dev/null; do sleep 0.1; done; exec env GTK_IM_MODULE=none /usr/local/bin/emacs -nw --init-directory="$HOME/src/github.com/minorugh/emacs-nw/.emacs.d" "$@"' zsh "$@"
 fi
