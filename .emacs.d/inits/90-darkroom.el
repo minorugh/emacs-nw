@@ -11,6 +11,32 @@
 (defvar-local my-darkroom-saved-state nil
   "UI state saved by `my-darkroom-in', restored by `my-darkroom-out'.")
 
+(defvar my-darkroom-term-font-base "Monospace 18"
+  "Base font of the gnome-terminal profile.")
+
+(defun my-darkroom-term-schema ()
+  (concat "org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:"
+          (string-trim
+           (car (process-lines "gsettings" "get" "org.gnome.Terminal.ProfilesList" "default"))
+           "'" "'")
+          "/"))
+
+(defun my-darkroom-term-font-set (font)
+  (call-process "gsettings" nil nil nil "set" (my-darkroom-term-schema) "font" font))
+
+(defun my-darkroom-term-font-scaled (font)
+  (let* ((pos (string-match " [0-9.]+$" font))
+         (name (substring font 0 pos))
+         (size (string-to-number (substring font (1+ pos)))))
+    (format "%s %d" name
+            (round (* size (expt text-scale-mode-step darkroom-text-scale-increase))))))
+
+(defun my-darkroom-term-font-restore ()
+  (my-darkroom-term-font-set my-darkroom-term-font-base))
+
+(add-hook 'emacs-startup-hook #'my-darkroom-term-font-restore)
+(add-hook 'kill-emacs-hook #'my-darkroom-term-font-restore)
+
 (leaf darkroom
   :ensure t
   :doc "Remove visual distractions and focus on writing."
@@ -27,6 +53,7 @@
     (setq-local line-spacing 0.2)
     (setq-local darkroom-margins 'darkroom-guess-margins)
     (setq-local darkroom-text-scale-increase 2)
+    (my-darkroom-term-font-set (my-darkroom-term-font-scaled my-darkroom-term-font-base))
     (darkroom-mode 1)
     (evil-normal-state))
 
@@ -34,6 +61,7 @@
     "Leave distraction-free mode, restoring the UI state saved by `my-darkroom-in'."
     (interactive)
     (darkroom-mode 0)
+    (my-darkroom-term-font-restore)
     (setq text-scale-mode-amount 0)
     (display-line-numbers-mode (if (plist-get my-darkroom-saved-state :line-num) 1 0))
     (whitespace-mode (if (plist-get my-darkroom-saved-state :whitespace) 1 0))
