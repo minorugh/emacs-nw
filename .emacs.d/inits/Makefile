@@ -12,7 +12,7 @@ HOSTNAME := $(shell hostname)
 # Hostname-based git push control:
 # P1 (main): push only (commit is done in Emacs) / others (sub): pull --ff-only only
 git: ## Push (main only, sub: pull only)
-	$(MAKE) -s -C ../../git git
+	$(MAKE) -s -C ../../ git
 
 # ------------------------------------------------------------
 # [Read-only] This file opens in read-only mode automatically.
