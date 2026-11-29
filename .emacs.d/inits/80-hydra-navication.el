@@ -5,6 +5,7 @@
 ;; ============================================================
 ;;  Hydra Dired  (ファイルナビゲーションランチャー)
 ;; ============================================================
+
 (defun my-hydra-dired ()
   "Disable mozc if active, leave `evil-emacs-state', then open hydra-dired."
   (interactive)

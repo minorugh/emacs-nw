@@ -134,13 +134,6 @@ Safe for use in `before-save-hook' — does not auto-indent."
   (line-number-mode   0)
   (column-number-mode 0))
 
-;; (leaf nyan-mode
-;;   :ensure t
-;;   :hook (doom-modeline-mode-hook . (lambda () (nyan-mode 2)))
-;;   :config
-;;   (setq nyan-animate-nyancat t)
-;;   (setq nyan-bar-length 26))
-
 
 ;; ============================================================
 ;; Active Window Highlight

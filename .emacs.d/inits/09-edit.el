@@ -6,15 +6,17 @@
 ;; ============================================================
 ;;  Expand Region
 ;; ============================================================
+
 (leaf expand-region
   :ensure t
-  :bind (("C-@"   . er/expand-region)))
-         ;; ("C-c -" . er/contract-region)))
+  :bind (("C-@"   . er/expand-region)
+         ("C-c -" . er/contract-region)))
 
 
 ;; ============================================================
 ;;  Auto Save
 ;; ============================================================
+
 (leaf super-save
   :ensure t
   :doc "Smart auto-save buffers on focus loss and idle."
@@ -29,6 +31,7 @@
 ;; ============================================================
 ;;  Undo
 ;; ============================================================
+
 (leaf undo-fu
   :ensure t
   :bind (("C-_" . undo-fu-only-undo)
@@ -43,9 +46,11 @@
         undo-fu-session-incompatible-files
         '("/howm-keys\\'")))
 
+
 ;; ============================================================
 ;;  Diff / Ediff
 ;; ============================================================
+
 (leaf ediff
   :tag "builtin"
   :doc "Side-by-side diff editing."
@@ -54,9 +59,11 @@
   (setq ediff-split-window-function 'split-window-horizontally)
   (setq ediff-diff-options          "-twB"))
 
+
 ;; ============================================================
 ;;  Electric Modes
 ;; ============================================================
+
 (leaf elec-pair
   :tag "builtin"
   :doc "Auto-pair parentheses.  Disabled in text-mode (yasnippet handles it)."
@@ -79,9 +86,11 @@
       (indent-region (point-min) (point-max))
       (message "Untabified and indented buffer."))))
 
+
 ;; ============================================================
 ;;  Sequential C-a / C-e
 ;; ============================================================
+
 (defvar my-seq--count 0)
 (defvar my-seq--start nil)
 
@@ -119,9 +128,11 @@
 (my-define-seq-command my-seq-end
                        end-of-line end-of-buffer my-seq-return)
 
+
 ;; ============================================================
 ;;  Major Modes for Editing
 ;; ============================================================
+
 (leaf my-php-mode
   :doc "PHP ハイライト専用の自作モード"
   :mode ("\\.php\\'" . my-php-mode))
@@ -131,9 +142,11 @@
   :mode (("\\.csv\\'" . my-csv-mode)
          ("\\.tsv\\'" . my-tsv-mode)))
 
+
 ;; ============================================================
 ;;  Scratch Buffer Persistence
 ;; ============================================================
+
 (leaf *scratch-buffer
   :hook ((after-init-hook . restore-scratch-buffer)
          (kill-emacs-hook . save-scratch-buffer))

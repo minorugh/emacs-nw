@@ -24,9 +24,10 @@
 	 ("M-c" . YaTeX-typeset-buffer)
          ("M-v" . YaTeX-lpr)))
 
-;;-----------------------------
+
+;;===============================================
 ;; dvpd.sh for Linux
-;;-----------------------------
+;;===============================================
 ;; #!/bin/zsh
 ;;
 ;; # 生成されたPDFをevinceで開く
@@ -37,6 +38,7 @@
 ;; rm *.au*
 ;; rm *.dv*
 ;; rm *.lo*
+
 
 ;; Local Variables:
 ;; byte-compile-warnings: (not free-vars)

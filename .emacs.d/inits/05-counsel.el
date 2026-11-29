@@ -89,6 +89,7 @@ With a prefix argument, choose the directory."
 ;; ============================================================
 ;;  Migemo  (Japanese incremental search)
 ;; ============================================================
+
 (leaf migemo
   :ensure t
   :doc "Japanese incremental search through dynamic pattern expansion."

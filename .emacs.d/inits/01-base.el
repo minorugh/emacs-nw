@@ -61,7 +61,6 @@
 ;; Trash
 ;; ============================================================
 
-
 (setq delete-by-moving-to-trash t)
 (setq trash-directory (locate-user-emacs-file "tmp/trash"))
 (advice-add 'move-file-to-trash :before
