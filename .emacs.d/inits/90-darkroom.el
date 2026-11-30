@@ -1,6 +1,8 @@
 ;;; 90-darkroom.el --- Distraction-free writing mode (built on darkroom.el) -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
+;; [emacs-nw] GUI 版との違い: gsettings で gnome-terminal のフォントを拡大する（TTY では text-scale が効かないため）
+;;
 ;; mutt/markdown/howmなどtext-mode系の日本語文章作成バッファ専用.
 ;; darkroom-outではline-num/spacingをtext-mode-hookの既定値に固定復元するため、
 ;; prog-mode系バッファでの使用は想定していない.
