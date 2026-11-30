@@ -28,17 +28,17 @@
   (setq browse-url-generic-program "chromium")
   (setq markdown-content-type               "application/xhtml+xml")
   (setq markdown-css-paths
-        (list (locate-user-emacs-file "css/markdown-cream.css")))
+        (list (expand-file-name "~/.emacs.d/css/markdown-cream.css")))
 
   ;; Preview HTML Header
   (setq markdown-xhtml-header-content
         (concat
          "<link rel='stylesheet' href='"
-         (locate-user-emacs-file "css/highlight.min.css")
+         (expand-file-name "~/.emacs.d/css/highlight.min.css")
          "'>\n"
          "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
          "<script src='"
-         (locate-user-emacs-file "css/highlight.min.js")
+         (expand-file-name "~/.emacs.d/css/highlight.min.js")
          "'></script>\n"
          "<script>\n"
          "document.addEventListener('DOMContentLoaded', () => {\n"

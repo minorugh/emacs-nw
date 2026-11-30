@@ -13,4 +13,3 @@ Makefile_*
 README_*.md
 *.bak
 !.emacs.d/bin/
-!.emacs.d/css/

@@ -120,7 +120,7 @@
   (call-process "setsid" nil 0 nil "-f" "bash" "-c"
                 (format "while kill -0 %d 2>/dev/null; do sleep 0.1; done; exec %s"
                         (emacs-pid)
-                        (expand-file-name "bin/emacs-nw-start.sh" user-emacs-directory)))
+                        (expand-file-name "../bin/emacs-nw-start.sh" user-emacs-directory)))
   (kill-emacs))
 
   (defun my-make-launch-cron ()
