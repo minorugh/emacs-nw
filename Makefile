@@ -1,4 +1,4 @@
-.PHONY: all git clean
+.PHONY: all git clean term-setup
 
 all: git
 
@@ -14,6 +14,11 @@ git: ## Push
 
 clean: ## Remove .elc files
 	rm -f .emacs.d/inits/*.elc
+
+term-setup: ## gnome-terminal の F10 とスクロールバーを設定する（dracula-theme の後に実行）
+	gsettings set org.gnome.Terminal.Legacy.Settings menu-accelerator-enabled false
+	gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")/ scrollbar-policy never
+	@echo "##> ✓ term-setup 完了"
 
 # ------------------------------------------------------------
 # [Read-only] This file opens in read-only mode automatically.
