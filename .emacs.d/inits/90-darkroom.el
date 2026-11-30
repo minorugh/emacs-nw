@@ -29,7 +29,7 @@
          (name (substring font 0 pos))
          (size (string-to-number (substring font (1+ pos)))))
     (format "%s %d" name
-            (round (* size (expt text-scale-mode-step darkroom-text-scale-increase))))))
+            (round (* size (expt 1.2 darkroom-text-scale-increase))))))
 
 (defun my-darkroom-term-font-restore ()
   (my-darkroom-term-font-set my-darkroom-term-font-base))
