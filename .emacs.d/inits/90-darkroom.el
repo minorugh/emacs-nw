@@ -15,6 +15,7 @@
   "Base font of the gnome-terminal profile.")
 
 (defun my-darkroom-term-schema ()
+  "Return the dconf path of the default gnome-terminal profile."
   (concat "org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:"
           (string-trim
            (car (process-lines "gsettings" "get" "org.gnome.Terminal.ProfilesList" "default"))
@@ -22,9 +23,11 @@
           "/"))
 
 (defun my-darkroom-term-font-set (font)
+  "Set the gnome-terminal profile font to FONT via gsettings."
   (call-process "gsettings" nil nil nil "set" (my-darkroom-term-schema) "font" font))
 
 (defun my-darkroom-term-font-scaled (font)
+  "Return FONT with its size scaled by `darkroom-text-scale-increase'."
   (let* ((pos (string-match " [0-9.]+$" font))
          (name (substring font 0 pos))
          (size (string-to-number (substring font (1+ pos)))))
@@ -32,6 +35,7 @@
             (round (* size (expt 1.2 darkroom-text-scale-increase))))))
 
 (defun my-darkroom-term-font-restore ()
+  "Restore the gnome-terminal font to `my-darkroom-term-font-base'."
   (my-darkroom-term-font-set my-darkroom-term-font-base))
 
 (add-hook 'emacs-startup-hook #'my-darkroom-term-font-restore)
