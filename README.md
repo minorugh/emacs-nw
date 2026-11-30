@@ -27,6 +27,19 @@
 
 ### 1.3. ディレクトリ構成
 
+リポジトリの直下は、次のとおりです。
+
+```
+~/src/github.com/minorugh/emacs-nw
+├── .emacs.d/        ← 設定の本体（下の構成）
+├── docs/
+│   └── PLAN.md      ← 復元・整理の作業計画書
+├── Makefile
+└── README.md
+```
+
+`.emacs.d/` の中は、次のとおりです。
+
 ```
 ~/src/github.com/minorugh/emacs-nw/.emacs.d
 │
@@ -99,6 +112,11 @@ GUI 版にあって、ターミナル版にないものは、次のとおりで�
 1. **パス**: `~/.emacs.d` の直書きを `locate-user-emacs-file` に変えています（`--init-directory` で起動するため）
 2. **端末に届かないキー**: `:bind` の該当行だけを置き換えています（「3. キー」参照）
 3. **evil と mozc の端末向けの調整**: ESC の扱い、カーソル色、候補表示です（「4. Evil Mode」「5. 日本語入力」参照）
+
+方針は2つです。
+
+1. **GUI 版を、ターミナル版に依存させません。** ターミナル版がなくても、GUI 版は同じに動きます。例外は、起動時に互いを止める排他（`pkill`）と、リストア用の `Makefile` に `emacs-nw` ターゲットを足したことだけです
+2. **操作は、GUI 版と限りなく同じにします。** Keychron のマクロで `C-]`・`C-^` を送れるので、端末に届かない変換・無変換も、GUI 版と同じ操作に割り当てられます。そのために、GUI 版にも同じ割り当てを入れ、`counsel-switch-buffer` も `C-c b` にそろえました。PC のキーボードだけでは、端末に届かないキーがあり、ターミナル版の機能のすべては使えませんが、承知の上です
 
 GUI 版に手を入れたのは、次の4点だけです。
 
@@ -346,20 +364,28 @@ GUI 版は `set-cursor-color` でカーソルの色を変えますが、端末�
 
 ### 6.3. gnome-terminal 側の設定（gsettings）
 
-gnome-terminal の設定は Emacs の外にあり、`gsettings` で変えます。値は dconf に保存され、リポジトリには入らないので、新しい環境でも実行が必要です。
+gnome-terminal の設定は Emacs の外にあり、`gsettings` で変えます。値は dconf に保存され、リポジトリには入らないので、新しい環境では、次のコマンドで設定します。
+
+```bash
+make term-setup
+```
 
 | 設定 | 目的 |
 |------|------|
 | `menu-accelerator-enabled false` | F10 を Emacs に届けます（「3.1」参照） |
 | `scrollbar-policy never` | プロファイルのスクロールバーを消します |
 
-スクロールバーは、プロファイルの設定です。UUID は環境ごとに違うので、`gsettings get org.gnome.Terminal.ProfilesList default` で取ります。同じプロファイルを使う他の gnome-terminal にも効きます。戻すときは、`set` を `reset` にして、末尾の値を外します。
+スクロールバーは、プロファイルの設定です。同じプロファイルを使う他の gnome-terminal にも効きます。プロファイルの UUID は、`dracula.dconf` では固定ですが、`term-setup` は `gsettings get org.gnome.Terminal.ProfilesList default` で、実行時に取ります。戻すときは、`gsettings reset` で、同じスキーマとキーを指定します（値は不要です）。
 
-```bash
-gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")/ scrollbar-policy never
-```
+dotfiles の `dracula-theme` は、プロファイルを初期化するので、再実行すると `scrollbar-policy` も消えます。再実行したあとは、もう一度 `make term-setup` を実行してください。
 
 メニューバーは、設定ではなく、起動スクリプトの `--hide-menubar` で消しています（「2.1」参照）。`90-darkroom.el` は、darkroom に入るときに、このプロファイルの `font` を一時的に変えます（「8」参照）。
+
+darkroom に入ったままターミナル版の Emacs が止められる（GUI 版の起動による `pkill` など）と、フォントが大きいまま残ります。次にターミナル版を起動すると、基準のフォントに戻ります。すぐ戻すときは、次を実行します。
+
+```bash
+gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")/ font 'Monospace 18'
+```
 
 ### 6.4. その他
 
@@ -367,6 +393,8 @@ gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profi
 * `C-x j`（`dired-jump`）
 
 ## 7. GUI 版への依存
+
+ターミナル版の復元は、GUI 版の復元（dotfiles の clone と、`~/.emacs.d` の symlink を張る `make init`）が済んでから行います（「9.4」参照）。
 
 ターミナル版は、次のスクリプトを、GUI 版側の `~/.emacs.d/bin/` から直接呼んでいます。
 
@@ -387,7 +415,7 @@ GUI 側の `~/.emacs.d/bin/` を移動したり改名したりすると、ター
 |------|------|
 | `30-ui.el` | テーマを `doom-one` にしています（GUI 版は `doom-dracula`。見分けるためです）。`nyan-mode` は端末で動かないので、コメントアウトしています |
 | `30-utils.el` | `which-key-idle-delay` を 0.5 にしています（GUI 版は 0.0） |
-| `90-darkroom.el` | 文字の拡大は端末では効かないので、`gsettings` で gnome-terminal のフォントを大きくします。基準のフォント（`my-darkroom-term-font-base`）を拡大して設定し、出るとき（と Emacs の起動時・終了時）に基準へ戻します。倍率は `darkroom-text-scale-increase`（text-scale と同じ比率）です。基準は、端末のフォントと同じ値にしてください。同じプロファイルの他の端末も大きくなります |
+| `90-darkroom.el` | 文字の拡大は端末では効かないので、`gsettings` で gnome-terminal のフォントを大きくします。基準のフォント（`my-darkroom-term-font-base`）を拡大して設定し、出るとき（と Emacs の起動時・終了時）に基準へ戻します。倍率は 1.2 の `darkroom-text-scale-increase` 乗です（`text-scale-mode-step` の既定値と同じ値を、数値で書いています）。基準は、端末のフォントと同じ値にしてください。同じプロファイルの他の端末も大きくなります |
 | `80-hydra-navication.el` | `my-restart-emacs` が `bin/emacs-nw-start.sh` を呼びます。`hydra-dired` の `.`、`i`、`e` が、ターミナル版のディレクトリを指します |
 | `60-markdown.el` ほか | `~/.emacs.d` を `locate-user-emacs-file` に変えています（「7」の Perl スクリプトを除く） |
 
@@ -403,8 +431,9 @@ commit は、GUI 版の Emacs で行います（tig と commit-msg）。push は
 |------|------|
 | `make git` | 未コミットの変更があれば止め、なければ push します |
 | `make clean` | `.elc` を削除します |
+| `make term-setup` | gnome-terminal の F10 とスクロールバーを設定します（「6.3」参照） |
 
-`.gitignore` はホワイトリスト方式で、`elpa/`、`eln-cache/`、`tmp/` の中身、`*.elc` は管理しません。新しいディレクトリやファイルを管理に加えるときは、`.gitignore` に1行足します。
+`.gitignore` は、`.emacs.d/` の中をホワイトリスト方式にしていて、`elpa/`、`eln-cache/`、`tmp/` の中身、`*.elc` は管理しません。`.emacs.d/` の中に新しいディレクトリやファイルを足して管理に加えるときは、`.gitignore` に1行足します。直下のファイル（`README.md`、`Makefile`、`docs/`）は、足さなくても管理されます。
 
 ### 9.2. 汚染の確認
 

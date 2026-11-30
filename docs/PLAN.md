@@ -1,117 +1,107 @@
-# emacs-nw 復元・整理 作業計画書
+# 2026-11-30
 
-作成: 2026-11-30（同日更新: Step 1・2 完了、restore の方針を `emacs-nw` ターゲットに変更）
+## emacs-nw-start.sh、emacs-term.desktop、.service を emacs-nw 側へ移し、dotfiles から TTY 版の配線を外した
 
-## 1. 目的
+### 背景
+- TTY 版（emacs-nw）は GUI 版の保険で、GUI 版を壊さないことが最優先
+- 起動スクリプト、desktop、.service が、GUI 版のリポジトリ（dotfiles）と .emacs.d の中に混ざっていた
+- .emacs.d は Emacs の設定、リポジトリ直下は配線（起動スクリプト、desktop、service、Makefile）と役割を分けたほうが自然
 
-- emacs-nw（TTY 版 Emacs）を、`git clone` と少ない手順で復元できるようにする
-- GUI 版（主要エンジン）を、TTY 版のために壊さない・変更しない
-- 復元に必要な手順を、README に残す
+### 方針
+- dotfiles と restore は、TTY のことを知らない。共有は、TTY から GUI 版の bin/ と css/ を読み取るだけ
+- GUI 側に残る TTY 絡みの変更は、起動スクリプトの pkill（互いを止める排他）と、操作をそろえる割り当て（Keychron の C-]・C-^、C-c b）だけ
+- 復元は、restore の make emacs-nw で clone し、emacs-nw の make setup で配線する
+- restore に残すのは clone だけ。clone の前には emacs-nw の Makefile が存在しないため
+- 配線の置き場所は、emacs-nw の bin/（起動スクリプト）と .local/（desktop、.service）。~ へは symlink
+- README は、.emacs.d/README.md に詳細、直下の README.md はフォルダ構造の案内だけ
+- 各フェーズの終わりは、GUI も TTY も動く状態にする
 
-## 2. 理念（決定済み）
+### 対応
 
-- GUI 側は TTY のために変更しない。例外は次の2つだけ
-  - 起動スクリプトの排他（`emacs-start.sh` と `emacs-nw-start.sh` の `pkill -x emacs`）
-  - restore への `emacs-nw` ターゲットの追加（clone のみ。既存の `github` と `all` は変えない）
-- TTY から GUI のスクリプト4つ（`gen_toc.pl`、`howm-fix-code-comments.pl`、`sen_cleanup.pl`、`xsrv-backup-smart.sh`）を実行するのは許容する。GUI 側を書き換えないため。複製はしない
-- キー操作を GUI と TTY でそろえる工夫（Keychron の `C-]`・`C-^`、`C-c b`）は、共有の問題とは別の課題。そのまま残す
-- `emacs-term.desktop` と `.service` の symlink は、dotfiles の `emacs-start` に残す。すでに動いており、移すと GUI のリポジトリを触る機会が増えるため
-- TTY 専用の gnome-terminal プロファイルは作らない（下記「5. 見送り」）
+#### Step A1: 起動スクリプト、desktop、.service を emacs-nw 側に新設する [x]
+- bin/emacs-nw-start.sh（.emacs.d/bin/ から移す。実行権限と冒頭コメントのパスを直す）
+- .local/share/applications/emacs-term.desktop（Exec を bin/ の新パスに直す）
+- .local/share/dbus-1/services/local.emacsnw.Terminal.service（dotfiles から複製）
+- .local/share/icons/hicolor/512x512/apps/emacs-tty.png（~ の実体から複製。desktop の Icon が指す。どのリポジトリにも入っていなかった）
+- 旧パスの .emacs.d/bin/emacs-nw-start.sh は、A4 の確認が済むまで消さない（desktop が指しているため）
 
-## 3. 確認できた事実
+#### Step A2: Makefile の term-setup を setup に広げる [x]
+- desktop、.service、アイコンの symlink（ln -sf）と、gsettings の2項目（F10 とスクロールバー）をまとめる
+- アイコンは、~ の実体を symlink で置き換えるので、先に複製を commit してから実行する（実体がただ1つの複製のため）
+- 実行順は、dotfiles の dracula-theme が先、setup が後
+- 確認済み: make setup のあと、3つの symlink が emacs-nw を指した（desktop の反映は再ログイン後）
+- B1 までは、dotfiles の make emacs-start（baseinstall を含む）を実行しない。symlink が dotfiles 側へ戻るため
 
-- dotfiles の `emacs-start`: `emacs-start.sh`、`emacs-term.desktop`、`emacs.desktop`、`emacsclient.desktop`、`local.emacsnw.Terminal.service` を symlink 済み
-- restore の `github`: P1 限定。emacs-nw は含めない。別の `emacs-nw` ターゲットを新設済みで、`all` には入れず、GUI 環境の復元と確認が済んでから、単独で実行する
-- emacs-nw は symlink を使わず、`emacs-term.desktop` の Exec から絶対パスで直接実行。git 管理され、GitHub の private に push 済み
-- gnome-terminal は 3.56.2。`--profile` と `--zoom` はあるが、今回は使わない
-- `dracula.dconf` のプロファイルは1つ。UUID は固定（`b1dcc9dd-...`）、`font='Monospace 18'`
-- 現在のプロファイルに、手で設定した `scrollbar-policy='never'` が入っている。リポジトリの `dracula.dconf` には入っていない。`dracula-theme`（`dconf reset -f`）を再実行すると消える
-- 依存パッケージは、dotfiles の `PACKAGES`（xclip、gnome-terminal）と `emacs-mozc` が担当。`zsh` と `xrandr` は、OS 標準を前提にしている
-- リポジトリ直下に古い `README.md`（26082 バイト）がある。最新は `.emacs.d/README.md`
+#### Step A3: パスを新構造に合わせる [ ]
+- 80-hydra-navication.el の my-restart-emacs が、新しい bin/ を呼ぶ
+- 60-markdown.el ほか、css を参照する箇所を、GUI 側の ~/.emacs.d/css に向ける（先に grep で洗い出す）
+- .emacs.d/css を削除し、.gitignore の !.emacs.d/css/ と !.emacs.d/bin/ を消す
+- ~/.emacs.d を残さない確認の grep は、許可する参照（bin の pl・sh、css）だけが出るように直す
 
-## 4. 作業ステップ
+#### Step A4: emacs-nw 側の動作確認 [ ]
+- 再ログインのあと、起動アイコンから TTY 版が起動する
+- C-h v user-emacs-directory が emacs-nw を指す
+- Markdown のプレビュー（css）と、my-restart-emacs（hydra-dired の r）が動く
+- 起動直後に F8 で darkroom のフォントが大きくなる
+- dotfiles で git status が clean
+- 確認が済んだら、.emacs.d/bin/ を削除する
 
-進め方: 1ステップごとに、案を示す → OK → 実行 → 確認 → 1コミット。完了したら `[x]` にする。
+#### Step B1: dotfiles から TTY の配線を外す [ ]
+- dotfiles の emacs-start から、emacs-term.desktop と .service の symlink の行を消す
+- dotfiles の emacs-term.desktop と .service を削除する
+- dotfiles の README.md にある TTY の記述（emacs-term、emacsnw）を直す
+- 順序: A4 の確認が先。逆にすると .service が宙に浮き、TTY が起動しない
+- 確認: GUI 版の起動、make emacs-start（空き環境で）が通る
 
-### Step 1: restore に emacs-nw ターゲットを足す [x]
+#### Step B2: restore の案内を直す [ ]
+- Makefile の emacs-nw ターゲット（clone のみ）は残し、echo の案内を make setup に直す
+- README_arch-debian-restore.md に、ターミナル版の復元の節を足す（make emacs-nw で clone、emacs-nw で make setup、続きは emacs-nw の README）
+- ターゲット一覧の表に emacs-nw の行を足す。all には含めない
+- 補足に、emacs-nw はサブ機で clone しないことを足す
 
-- 対象: restore の `Makefile`
-- 内容: P1 限定の `emacs-nw` ターゲットを新設し、emacs-nw を clone する。`github` は変えず、`all` には入れない。GUI 環境の復元と動作確認が済んでから、単独で `make emacs-nw` を実行する
-- 確認済み: P1 で `make -n emacs-nw` が、期待どおりに出た。サブ機では何もしない
+#### Step C1: README を分割する [ ]
+- .emacs.d/README.md に詳細を置く（いまの直下の README を移す。.gitignore に !.emacs.d/README.md を戻す）
+- 1.3 のツリーを、bin/ の移動と css/ の削除に合わせる。1.4 の例外は pkill だけにする
+- 6.3 は make setup を使う内容にする。9.1 の .gitignore の説明は、.emacs.d/ の中の話にする
+- 9.4 復元手順を新設する（make setup、再ログイン、手作業の項目、メジャーバージョンを上げたとき）
+- 直下の README.md は、フォルダ構造と、詳細への案内だけにする
 
-### Step 2: emacs-nw の Makefile に gsettings のターゲットを足す [x]
+#### Step C2: 計画書を changelog にする [ ]
+- この文書から、作業メモの節、試行錯誤、未完了の印を削る
+- 結果と再発防止を書く
+- ファイル名を changelog-YYYYMMDD.md（完了日）に改める
 
-- 対象: `emacs-nw/Makefile`（先に現在の内容を確認する）
-- 内容: ターゲット名は `term-setup`（`##` のコメント付き）。次の2つを実行する
-  - `menu-accelerator-enabled false`
-  - 既定プロファイルの `scrollbar-policy never`（UUID は `gsettings get org.gnome.Terminal.ProfilesList default` で取る。Makefile では `$` を重ねる）
-- 確認済み: `make term-setup` のあと、`menu-accelerator-enabled` が `false`、`scrollbar-policy` が `'never'`
-- 実行順: dotfiles の `dracula-theme` が先、`term-setup` が後
+### 結果
+- 完了時に書く
 
-### Step 3: README の置き場所を、リポジトリ直下に統一する [ ]
+### 再発防止
+- 完了時に書く
 
-- 古い直下の `README.md` を `git rm` する
-- `.emacs.d/README.md` を、`git mv` で直下の `README.md` に移す
-- `.gitignore` は確認済み: ホワイトリストは `.emacs.d/` の中だけに効き、直下の `README.md` と `docs/` は、許可の追加が不要。移動後は `!.emacs.d/README.md` の行が使われなくなる（消してもよい）
-- 確認: `git status` で、移動として認識されている
+### 作業メモ（C2 で削除する）
 
-### Step 4: README の内容を直す [ ]
+#### 済み
+- darkroom の起動直後の F8 エラーを修正済み（倍率を 1.2 の数値に。90-darkroom.el）
+- restore の emacs-nw ターゲット（clone のみ、all には含めない）は実装済みで、そのまま残す
+- term-setup は実装済み。A2 で setup に広げる
+- 直下の README の統一（旧 Step 3）と、4a の README の直しは、C1 で、新しい分割に合わせて使い直す
 
-- 1.4: 理念を明記する（GUI 側は TTY のために変更しない。例外は `pkill` と restore の `emacs-nw` ターゲットの追加）
-- 9.1: 「新しいファイルは `.gitignore` に1行足す」は、`.emacs.d/` の中だけの話に直す。直下のファイルは、足さなくても管理される
-- 6.3: UUID が環境ごとに違うという記述を直す（`dracula.dconf` では固定）。`term-setup` を使う手順に置き換える。`dracula-theme` を再実行すると設定が消えることを書く
-- 6.3 と 8: 「同じプロファイルの他の端末も大きくなる」の説明は残す。darkroom 中に TTY が止められたとき、フォントが戻らない場合の復旧も、1〜2行で書く（次の TTY 起動で戻る。すぐ戻すなら `gsettings set ... font 'Monospace 18'`）
-- 復元手順: 次の順序を、1か所にまとめる。GUI 環境の復元と確認が済んでから、TTY 版に進む
-  1. restore の `env-restore`、`ssh-setup`、`make all`（dotfiles などの clone）
-  2. dotfiles の `make baseinstall`（`emacs-start` を含む）と、`make init`（`~/.emacs.d` の symlink）
-  3. `emacs-stable`（Emacs 31.1 のビルド。手動）
-  4. dotfiles の `dracula-theme`（手動）
-  5. GUI 環境の動作確認
-  6. restore の `make emacs-nw`（emacs-nw の clone）
-  7. emacs-nw の `make term-setup`
-  8. 再ログイン（desktop の反映）
-- 復元手順に、手作業の項目を足す: Keychron の変換・無変換マクロ、KeePassXC の自動入力を `Ctrl+Shift+K` に変える設定
-- メジャーバージョンを上げたとき: emacs-nw の `elpa/` と `.elc` を消す手順を書く（`emacs-stable` は GUI 側しか消さない）
-- 「7. GUI 版への依存」に、dotfiles の clone と `make init` が先に必要なことを1行足す
+#### 撤回した案
+- desktop と .service を dotfiles に残す案（TTY の知識が dotfiles に残るため）
+- restore の Makefile に emacs-nw の復元を寄せる案（clone の前に、emacs-nw の Makefile は存在しないため）
+- 直下の README.md に、dotfiles の desktop と .service を特記する案（上の変更で成り立たなくなった）
 
-### Step 5: 動作確認 [ ]
+#### 見送り
+- TTY 専用の gnome-terminal プロファイル（効果が小さい。普段使いの端末のフォントが残って困ったとき、見直す）
+- GUI のスクリプト4つの複製（共有で許容）
+- pkill の方針変更（意図した例外）
+- elisp/ の未使用ファイル dashboard-*-widget.el の削除（気になったとき）
 
-- `grep` による汚染の確認（README の「9.2」）
-- dotfiles リポジトリで `git status` が clean
-- 専用端末から TTY 版を起動し、`C-h v user-emacs-directory` が emacs-nw を指す
-- F13 を押して `C-h l` で `<f13>` と出る
-- 起動直後（何もしない状態）で F8 を押し、darkroom でフォントが大きくなる
+#### 未確認
+- truecolor の有無（M-: (display-color-cells)）
+- ‘ ’ の表示崩れ（曖昧幅文字の扱い）
+- GUI 側 02-git.el の冒頭コメント、03-evil.el の lisp-interaction-mode のコメントアウト
 
-### Step 6: changelog [ ]
-
-- `changelog-YYYYMMDD.md` を、決められた形式で作る（正しかった経路だけ）
-
-## 5. 見送り
-
-| 項目 | 理由 | 見直す条件 |
-|------|------|------|
-| TTY 専用の gnome-terminal プロファイル | 効果が小さく、`dracula-theme` で消えると TTY が起動しなくなるリスクがある | 普段使いの端末のフォントが大きいまま残り、実際に困ったとき |
-| GUI のスクリプト4つの複製 | 理念に合わない（共有で許容） | GUI 側の移動・改名で、TTY が壊れたとき |
-| `pkill` の方針変更 | 排他は、意図した例外 | データの破損が起きたとき |
-| Keychron と `C-c b` の見直し | 共有の問題とは別 | — |
-| `emacs-stable` の変更 | GUI 側を触らない | — |
-| desktop と `.service` の emacs-nw への移動 | GUI のリポジトリを触らずに済む現状を維持 | — |
-| サブ機で `emacs-term.desktop` を張らない | 害が少ない | 気になったとき |
-| `elisp/` の未使用ファイル（`dashboard-*-widget.el`）の削除 | 緊急ではない | 気になったとき |
-
-## 6. 未確認の項目（旧 PLAN.md より。困っていなければ、そのまま）
-
-- truecolor の有無（`M-: (display-color-cells)`）
-- `‘` `’` の表示崩れ（曖昧幅文字の扱い）
-- GUI 側 `02-git.el` の冒頭コメント、`03-evil.el` の `lisp-interaction-mode` のコメントアウト
-
-## 7. 作業中に分かったこと
-
-- darkroom に、起動直後の F8 でエラーになる不具合があった。`text-scale-mode-step` は face-remap の読み込み後にしか定義されないため。倍率を 1.2 の数値にして修正済み（`90-darkroom.el`）。使い込んだセッションだけで確かめていたので、見逃していた。確認は、起動直後の状態で行う
-
-## 8. 再開メモ
-
-- Step 1・2 は完了。次は Step 3 から
-- 新しいセッションでは、次を渡す: この計画書、`README.md`、`emacs-nw/Makefile`、restore の `Makefile`
-- 作業の前に、各ステップの「案 → OK」の手順を守る
-- Makefile は、シンプルに書く。`?=` は使わず `=`。防御的なコードは入れない
+#### 再開メモ
+- A1・A2 は完了。次は Step A3 から。案 → OK → 実行 → 確認 → 1コミット、の順
+- 渡すもの: この計画書、emacs-nw の Makefile、README、dotfiles の Makefile、restore の Makefile
+- Makefile は、シンプルに書く。?= は使わず =。防御的なコードは入れない
