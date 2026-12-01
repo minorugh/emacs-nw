@@ -1,5 +1,7 @@
 ;;; 70-neomutt.el --- NeoMuttt configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;; [emacs-nw] iconify-frame does not work in a terminal, so the gnome-terminal
+;; window is raised and minimized by bin/emacs-nw-raise.sh and emacs-nw-minimize.sh.
 ;;; Code:
 ;; (setq debug-on-error t)
 
@@ -19,18 +21,16 @@
     "Prepare a NeoMutt compose buffer."
     (when (and buffer-file-name
                (string-match-p "neomutt" buffer-file-name))
-      (neomutt-mail-mode)))
+      (neomutt-mail-mode)
+      (call-process (locate-user-emacs-file "../bin/emacs-nw-raise.sh") nil 0)))
 
   (defun my-neomutt-server-done ()
     "Run after `server-edit' (C-x C-c) finishes."
     (when (derived-mode-p 'neomutt-mail-mode)
       (when (bound-and-true-p darkroom-mode)
         (my-darkroom-out))
-      (let ((buf (current-buffer))
-            (frame (selected-frame)))
-        (kill-buffer buf)
-        (when (frame-live-p frame)
-          (iconify-frame frame))))))
+      (kill-buffer (current-buffer))
+      (call-process (locate-user-emacs-file "../bin/emacs-nw-minimize.sh") nil 0))))
 
 
 ;; Local Variables:
