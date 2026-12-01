@@ -1,7 +1,7 @@
 ;;; 70-neomutt.el --- NeoMuttt configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;; [emacs-nw] iconify-frame does not work in a terminal, so the gnome-terminal
-;; window is raised and minimized by bin/emacs-nw-raise.sh and emacs-nw-minimize.sh.
+;; window is raised and minimized by bin/term-winctl.sh.
 ;;; Code:
 ;; (setq debug-on-error t)
 
@@ -22,7 +22,7 @@
     (when (and buffer-file-name
                (string-match-p "neomutt" buffer-file-name))
       (neomutt-mail-mode)
-      (call-process (locate-user-emacs-file "../bin/emacs-nw-raise.sh") nil 0)))
+      (call-process "term-winctl.sh" nil 0 nil "raise" "local.emacsnw.Terminal")))
 
   (defun my-neomutt-server-done ()
     "Run after `server-edit' (C-x C-c) finishes."
@@ -30,7 +30,7 @@
       (when (bound-and-true-p darkroom-mode)
         (my-darkroom-out))
       (kill-buffer (current-buffer))
-      (call-process (locate-user-emacs-file "../bin/emacs-nw-minimize.sh") nil 0))))
+      (call-process "term-winctl.sh" nil 0 nil "minimize" "local.emacsnw.Terminal"))))
 
 
 ;; Local Variables:
