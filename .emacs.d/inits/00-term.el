@@ -67,6 +67,46 @@
 ;;   - 足すときは F13 と同じ形で1行: (define-key input-decode-map "\e[28~" [f15])
 
 
+;; ============================================================
+;;  Dired  (copy files dropped from the file manager)
+;; ============================================================
+;; 端末にファイルをドロップすると、シェル流にクォートされたパスが貼り付けとして届く。
+;; dired では、それを現在のディレクトリへコピーする。実在しないパスなら何もしない。
+;; 上書きの確認はポップアップ（マウスで選ぶ）のまま。ドロップ直後はフォーカスが Thunar に残り、キー入力は届かない。
+
+(defun my-dired-paste-parse (text)
+  "Return the file names in TEXT, each quoted the way gnome-terminal pastes it."
+  (let (files)
+    (with-temp-buffer
+      (insert text)
+      (goto-char (point-min))
+      (while (re-search-forward "'\\(\\(?:[^']\\|'\\\\''\\)*\\)'" nil t)
+        (push (replace-regexp-in-string "'\\\\''" "'" (match-string 1)) files)))
+    (nreverse files)))
+
+(defun my-dired-paste-files (event)
+  "Copy the files named in the pasted text of EVENT into the dired directory."
+  (interactive "e")
+  (let ((files (my-dired-paste-parse (nth 1 event)))
+        (dir (dired-current-directory))
+        (count 0))
+    (if (not (and files (seq-every-p #'file-exists-p files)))
+        (message "ファイルではありません: %S" files)
+      (dolist (file files)
+        (let ((dest (expand-file-name (file-name-nondirectory (directory-file-name file)) dir)))
+          (when (or (not (file-exists-p dest))
+                    (y-or-n-p (format "%s は存在します。上書きしますか? " (file-name-nondirectory dest))))
+            (if (file-directory-p file)
+                (copy-directory file dest t t t)
+              (copy-file file dest t))
+            (setq count (1+ count)))))
+      (revert-buffer)
+      (message "%d 個をコピーしました" count))))
+
+(with-eval-after-load 'dired
+  (define-key dired-mode-map [xterm-paste] #'my-dired-paste-files))
+
+
 ;; Local Variables:
 ;; byte-compile-warnings: (not free-vars unresolved)
 ;; End:
