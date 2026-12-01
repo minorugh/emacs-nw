@@ -33,5 +33,4 @@ xdotool、wmctrl、xprop（dotfiles の PACKAGES に含まれる）
 
 ## 注意
 
-- `make setup` は初回のみ実行できる。xfwm4 の End を消す行（xfconf-query -r）が、2回目以降はエラーになる
 - dotfiles で `make emacs-toggle` を再実行すると、F12 が元の割り当てに戻る。そのあと `make setup` を流し直す
