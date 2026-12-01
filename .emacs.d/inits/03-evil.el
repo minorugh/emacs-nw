@@ -57,7 +57,7 @@
   (defalias 'evil-insert-state 'evil-emacs-state)
 
   ;; Disable all edit-entry keys to prevent accidental Insert-state entry.
-  ;; Normal state からの編集トリガーは全封印。入口は ESC と変換キー。
+  ;; Normal state からの編集トリガーは全封印。
   (dolist (key '("i" "I" "a" "A" "o" "O" "s" "S" "c" "C" "R"))
     (keymap-set evil-normal-state-map key #'ignore))
 
