@@ -27,7 +27,7 @@ setup: ## desktop・.service・アイコン・term-winctl.sh・emacs-nw-toggle.s
 	gsettings set org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")/ scrollbar-policy never
 	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/End" -n -t string -s "term-winctl.sh close local.emacsnw.Terminal"
 	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/F12" -n -t string -s "emacs-nw-toggle.sh"
-	xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/End" -r
+	@if xfconf-query -c xfce4-keyboard-shortcuts -l | grep -q "^/xfwm4/custom/End$$"; then xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/End" -r; fi
 	@echo "##> ✓ setup 完了。desktop の反映には再ログインが必要です"
 
 # ------------------------------------------------------------
