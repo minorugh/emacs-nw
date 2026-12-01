@@ -32,32 +32,40 @@
 - 確認済み: make setup のあと、3つの symlink が emacs-nw を指した（desktop の反映は再ログイン後）
 - B1 までは、dotfiles の make emacs-start（baseinstall を含む）を実行しない。symlink が dotfiles 側へ戻るため
 
-#### Step A3: パスを新構造に合わせる [ ]
+#### Step A3: パスを新構造に合わせる [x]
 - 80-hydra-navication.el の my-restart-emacs が、新しい bin/ を呼ぶ
 - 60-markdown.el ほか、css を参照する箇所を、GUI 側の ~/.emacs.d/css に向ける（先に grep で洗い出す）
-- .emacs.d/css を削除し、.gitignore の !.emacs.d/css/ と !.emacs.d/bin/ を消す
+- .emacs.d/css を削除し、.gitignore の !.emacs.d/css/ を消す（!.emacs.d/bin/ は A4 で消す）
+- css の GUI 側との差は markdown.css の1行目のコメントだけで、内容は同じ。参照もないので、GUI 側は直さない
 - ~/.emacs.d を残さない確認の grep は、許可する参照（bin の pl・sh、css）だけが出るように直す
 
-#### Step A4: emacs-nw 側の動作確認 [ ]
+#### Step A4: emacs-nw 側の動作確認 [x]
 - 再ログインのあと、起動アイコンから TTY 版が起動する
 - C-h v user-emacs-directory が emacs-nw を指す
 - Markdown のプレビュー（css）と、my-restart-emacs（hydra-dired の r）が動く
 - 起動直後に F8 で darkroom のフォントが大きくなる
-- dotfiles で git status が clean
-- 確認が済んだら、.emacs.d/bin/ を削除する
+- dotfiles の git status に、TTY 由来の変更がない（GUI 側で意図して編集中のものは除く）
+- 確認済み: 起動アイコンからの起動、user-emacs-directory、Markdown プレビュー（css）、my-restart-emacs、darkroom の拡大
+- 確認済み: dotfiles の未コミットの2ファイル（early-init.el、03-evil.el）は、TTY と関係のない GUI 側の別の編集で、コミット済み。TTY 由来の変更はない
+- 確認が済んだら、.emacs.d/bin/ を削除し、.gitignore の !.emacs.d/bin/ を消す
 
-#### Step B1: dotfiles から TTY の配線を外す [ ]
-- dotfiles の emacs-start から、emacs-term.desktop と .service の symlink の行を消す
+#### Step B1: dotfiles から TTY の配線を外す [x]
+- dotfiles の Makefile の emacs-start から、次を消す: 説明文の「term 版用 gnome-terminal のサービス定義リンク」の句、emacs-term.desktop の ln、dbus-1/services の mkdir、.service の ln
+- xclip は dotfiles の PACKAGES に残す（汎用ツール）。emacs-nw の復元手順に、前提として書く
 - dotfiles の emacs-term.desktop と .service を削除する
 - dotfiles の README.md にある TTY の記述（emacs-term、emacsnw）を直す
 - 順序: A4 の確認が先。逆にすると .service が宙に浮き、TTY が起動しない
+- 動作確認に納得してから行う（日数を置いてもよい）
+- 済み: Makefile の emacs-start の4か所と、2ファイルの削除（dotfiles の 745aab6、e4c9162。~ の symlink は emacs-nw の実体を指すことを確認済み）
+- 済み: dotfiles の README.md の「term 版 Emacs の F13 と fcitx について」の節を削除し、更新履歴に1行足した（0ac0bdc）。確認 grep は0件
 - 確認: GUI 版の起動、make emacs-start（空き環境で）が通る
 
-#### Step B2: restore の案内を直す [ ]
+#### Step B2: restore の案内を直す [x]
 - Makefile の emacs-nw ターゲット（clone のみ）は残し、echo の案内を make setup に直す
 - README_arch-debian-restore.md に、ターミナル版の復元の節を足す（make emacs-nw で clone、emacs-nw で make setup、続きは emacs-nw の README）
 - ターゲット一覧の表に emacs-nw の行を足す。all には含めない
 - 補足に、emacs-nw はサブ機で clone しないことを足す
+- 確認済み: make -n emacs-nw に新しい案内が出る。make help に emacs-nw が載る。all には含まれない
 
 #### Step C1: README を分割する [ ]
 - .emacs.d/README.md に詳細を置く（いまの直下の README を移す。.gitignore に !.emacs.d/README.md を戻す）
@@ -65,6 +73,8 @@
 - 6.3 は make setup を使う内容にする。9.1 の .gitignore の説明は、.emacs.d/ の中の話にする
 - 9.4 復元手順を新設する（make setup、再ログイン、手作業の項目、メジャーバージョンを上げたとき）
 - 直下の README.md は、フォルダ構造と、詳細への案内だけにする
+- inits/ と elisp/ の GUI 版との差分を明示する: diff -rq の一覧を、README の表（GUI 版と同じ、端末向けに修正、端末専用）にする
+- 修正したファイルの Commentary に、[emacs-nw] のタグつきで、GUI 版との違いを1行書く。ファイル名、ヘッダ、provide は GUI 版のまま変えない
 
 #### Step C2: 計画書を changelog にする [ ]
 - この文書から、作業メモの節、試行錯誤、未完了の印を削る
@@ -86,6 +96,7 @@
 - 直下の README の統一（旧 Step 3）と、4a の README の直しは、C1 で、新しい分割に合わせて使い直す
 
 #### 撤回した案
+- inits のファイル名やヘッダを 90-darkroom-term.el のように変えて、GUI 版の複製と区別する案（provide と、参照を書いたコメントの修正が要り、GUI 版との diff も増える）
 - desktop と .service を dotfiles に残す案（TTY の知識が dotfiles に残るため）
 - restore の Makefile に emacs-nw の復元を寄せる案（clone の前に、emacs-nw の Makefile は存在しないため）
 - 直下の README.md に、dotfiles の desktop と .service を特記する案（上の変更で成り立たなくなった）
@@ -102,6 +113,6 @@
 - GUI 側 02-git.el の冒頭コメント、03-evil.el の lisp-interaction-mode のコメントアウト
 
 #### 再開メモ
-- A1・A2 は完了。次は Step A3 から。案 → OK → 実行 → 確認 → 1コミット、の順
+- A1〜A4、B1、B2 は完了。次は C1。C1 には inits と elisp の diff -rq の出力が要る。案 → OK → 実行 → 確認 → 1コミット、の順
 - 渡すもの: この計画書、emacs-nw の Makefile、README、dotfiles の Makefile、restore の Makefile
 - Makefile は、シンプルに書く。?= は使わず =。防御的なコードは入れない
