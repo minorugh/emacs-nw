@@ -59,6 +59,7 @@
 ;;;   7. git-peek 連携
 ;;;   8. 動的フォルダー保護 & rsync lock
 ;;; Code:
+;; (setq debug-on-error t)
 
 ;; ▼ P1(メイン機)限定ブロック (1〜6章)
 (when (bound-and-true-p my-main-machine-p)

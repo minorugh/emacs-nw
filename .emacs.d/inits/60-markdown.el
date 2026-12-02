@@ -2,8 +2,8 @@
 ;;; Commentary:
 ;;
 ;; [emacs-nw] GUI 版との違い: howm-fix-code-comments.pl のパスを expand-file-name と shell-quote-argument で組む
-;;
 ;;; Code:
+;; (setq debug-on-error t)
 
 ;; ============================================================
 ;; Markdown Mode

@@ -3,6 +3,7 @@
 ;;
 ;; [emacs-nw] GUI 版との違い: my-restart-emacs が emacs-nw-start.sh で再起動する。. i e が dotfiles と emacs-nw を指す。終了キーを <muhenkan> から C-g に変えた
 ;;; Code:
+;; (setq debug-on-error t)
 
 ;; ============================================================
 ;;  Hydra Dired  (ファイルナビゲーションランチャー)

@@ -2,7 +2,6 @@
 ;;; Commentary:
 ;;
 ;; [emacs-nw] GUI 版との違い: [home] を toggle-scratch-buffer に、evil-want-C-i-jump を nil に、ESC を [escape] にする advice を足した（TTY のため）
-;;
 ;;; Code:
 ;; (setq debug-on-error t)
 
