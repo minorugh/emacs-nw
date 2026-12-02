@@ -1,5 +1,7 @@
 ;;; 70-yatex.el --- Yatex configurations.       -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: コメントの区切り線と空行のみ
 ;;; Code:
 ;; (setq debug-on-error t)
 

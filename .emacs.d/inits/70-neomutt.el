@@ -1,5 +1,6 @@
 ;;; 70-neomutt.el --- NeoMuttt configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
 ;; [emacs-nw] iconify-frame does not work in a terminal, so the gnome-terminal
 ;; window is raised and minimized by bin/term-winctl.sh.
 ;;; Code:

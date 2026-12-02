@@ -1,5 +1,7 @@
 ;;; 30-ui.el --- Better lookings and appearances. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: テーマを doom-dracula にし（GUI 版は doom-one）、nyan-mode を削除した
 ;;; Code:
 ;; (setq debug-on-error t)
 

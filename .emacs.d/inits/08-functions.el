@@ -1,6 +1,8 @@
 ;;; 08-functions.el --- External tools & SSH launchers.  -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
+;; [emacs-nw] GUI 版との違い: <f11>（toggle-frame-fullscreen）を外した（WM が受け取るため）
+;;
 ;; Interactive commands for launching external tools and managing SSH connections.
 ;; Covers: gnome-terminal, Thunar, and xserver SSH access.
 ;; F1-F12 bindings are centrally managed here.

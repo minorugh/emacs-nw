@@ -1,5 +1,7 @@
 ;;; markdown-utils.el --- Utility functions for Markdown/howm editing -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: gen_toc.pl のパスを expand-file-name と shell-quote-argument で組む
 
 ;; Miscellaneous helpers for Markdown and howm files.
 

@@ -1,6 +1,8 @@
 ;;; 01-base.el --- Better default configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
+;; [emacs-nw] GUI 版との違い: 00-base.el を 01-base.el にした（00-term.el が加わるため）。tmp/ のコメント表記のみ
+;;
 ;;; Code:
 ;; (setq debug-on-error t)
 

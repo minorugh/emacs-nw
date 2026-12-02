@@ -1,5 +1,7 @@
 ;;; 40-dired.el --- Dired configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: dired-permission-help.el を elisp/ 相対で読む（~/.emacs.d の直書きをやめた）
 ;;; Code:
 ;; (setq debug-on-error t)
 

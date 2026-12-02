@@ -1,5 +1,7 @@
 ;;; 09-edit.el --- Editing configurations.      -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: C-M-@・C-/・S-<return> を C-c -・M-_・C-c z に変えた（TTY に届かないキーのため）
 ;;; Code:
 ;; (setq debug-on-error t)
 

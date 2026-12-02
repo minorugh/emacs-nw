@@ -1,5 +1,7 @@
 ;;; 05-counsel.el --- Counsel configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: s-a・C-,・s-s を C-c r・C-c m・M-s . に変えた（TTY に届かないキーのため）
 ;;; Code:
 ;; (setq debug-on-error t)
 

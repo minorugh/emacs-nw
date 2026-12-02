@@ -1,5 +1,7 @@
 ;;; 70-easy-hugo.el --- Easy-Hugo configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: 自分のファイルを開く処理を locate-user-emacs-file にした
 ;;; Code:
 ;; (setq debug-on-error t)
 

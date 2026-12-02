@@ -1,5 +1,7 @@
 ;;; 06-company.el --- Company configurations.    -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: <muhenkan> の company-abort を外し、yasnippet の保存先を locate-user-emacs-file にした
 ;;; Code:
 ;; (setq debug-on-error t)
 

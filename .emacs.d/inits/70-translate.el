@@ -1,5 +1,7 @@
 ;;; 70-translate.el --- DeepL / Google translate key bindings.  -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: コメントのパス表記のみ（~/.emacs.d を外した）
 ;; DeepL API 翻訳の実体は elisp/deepl-translate.el に分離し、
 ;; ここでは autoload 宣言とキーバインドのみを行う。
 ;; Google 翻訳は軽量なので分離せずこのファイルに直書きする。

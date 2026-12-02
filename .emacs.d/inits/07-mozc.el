@@ -1,5 +1,7 @@
 ;;; 07-mozc.el --- Japanese mozc configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: s-m・s-d・s-t を C-c j c・w・d に、候補を overlay に、カーソル色を OSC 12 で端末へ送る形にした（TTY のため）
 ;;; Code:
 ;; (setq debug-on-error t)
 

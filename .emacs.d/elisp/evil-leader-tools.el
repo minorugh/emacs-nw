@@ -1,6 +1,8 @@
 ;;; evil-leader-tools.el --- Minoru's selection: command to delete the lost clause. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
+;; [emacs-nw] GUI 版との違い: sen_cleanup.pl のパスを expand-file-name で組む
+;;
 ;; キーバインド（my-normal-leader-map）:
 ;;   ;c → sen_cleanup.pl 実行 → 成功でrevert-buffer・super-saveに委譲
 ;;   ;r → .tmp から復元して revert-buffer

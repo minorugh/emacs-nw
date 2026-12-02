@@ -1,5 +1,7 @@
 ;;; 30-utils.el --- Initialize utilities.  -*- lexical-binding: t -*-
 ;;; Commentary:
+;;
+;; [emacs-nw] GUI 版との違い: which-key-idle-delay を 0.5 にした（0.0 だと ESC で始まる信号のたびに表示が出るため）
 ;;; Code:
 ;; (setq debug-on-error t)
 
