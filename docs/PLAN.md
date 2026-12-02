@@ -67,7 +67,17 @@
 - 補足に、emacs-nw はサブ機で clone しないことを足す
 - 確認済み: make -n emacs-nw に新しい案内が出る。make help に emacs-nw が載る。all には含まれない
 
+#### Step B3: switch-emacs.sh を emacs-nw/bin へ移す [x]
+- emacs-nw: bin/switch-emacs.sh を dotfiles から複製する。setup に、/usr/local/bin への symlink と、Alt+E の割り当て（switch-emacs.sh）を足す。確認: Alt+E で GUI 版と TTY 版が切り替わる
+- dotfiles: bin/switch-emacs.sh と Makefile の switch-emacs ターゲットを削除する。emacs-start ターゲットには Alt+E の登録を足さない（サブ機では手動設定）
+- 済み: emacs-nw の 5c3cb05、dotfiles の 21a39e0・aa59651。Alt+E で GUI 版と TTY 版が切り替わることを確認済み。dotfiles の README と CHANGELOG に switch-emacs の記述なし（grep 0件）
+- 順序: emacs-nw 側の確認が先。dotfiles の README と CHANGELOG の switch-emacs の記述も直す
+- 注意: dotfiles の make emacs-start を再実行すると Alt+E が emacs-start.sh に戻る。そのあと emacs-nw で make setup
+- README の1.4 の例外は、pkill と restore の emacs-nw ターゲットのままにする
+
 #### Step C1: README を分割する [ ]
+- 済み: 詳細を .emacs.d/README.md へ、直下の README.md を短い案内にした。bin/README.md を更新した。別セッションの変更（bin のスクリプト、setup、switch-emacs）を反映した。.gitignore に !.emacs.d/README.md を戻した（ee2bd9a）
+- 残り: GUI 版との差分の表と、各ファイルの [emacs-nw] タグ（~/inits-diff.txt のアップロードが要る）。dotfiles の bin/README.md の更新（emacs-nw 側の反映が済んでから）
 - .emacs.d/README.md に詳細を置く（いまの直下の README を移す。.gitignore に !.emacs.d/README.md を戻す）
 - 1.3 のツリーを、bin/ の移動と css/ の削除に合わせる。1.4 の例外は pkill だけにする
 - 6.3 は make setup を使う内容にする。9.1 の .gitignore の説明は、.emacs.d/ の中の話にする
@@ -75,11 +85,12 @@
 - 直下の README.md は、フォルダ構造と、詳細への案内だけにする
 - inits/ と elisp/ の GUI 版との差分を明示する: diff -rq の一覧を、README の表（GUI 版と同じ、端末向けに修正、端末専用）にする
 - 修正したファイルの Commentary に、[emacs-nw] のタグつきで、GUI 版との違いを1行書く。ファイル名、ヘッダ、provide は GUI 版のまま変えない
+- 別セッションの変更を反映する（handoff-20261201.md）: 差分表（30-ui.el は nyan-mode の有無だけが差、70-neomutt.el は端末向けに修正、00-term.el は dired へのドロップコピーも）、bin/ に term-winctl.sh・emacs-nw-toggle.sh、setup の説明（/usr/local/bin への symlink、End と F12 のショートカット）、1.4 に F12 の emacs-toggle への委譲、9.4 に setup で sudo が要ることと依存（xdotool・wmctrl・xprop）
 
 #### Step C2: 計画書を changelog にする [ ]
 - この文書から、作業メモの節、試行錯誤、未完了の印を削る
 - 結果と再発防止を書く
-- ファイル名を changelog-YYYYMMDD.md（完了日）に改める
+- ファイル名を changelog-YYYYMMDD.md（完了日）に改める。完了日が 12-01 なら、すでにある changelog-20261201.md に、この作業の ## を足す（別ファイルにしない）
 
 ### 結果
 - 完了時に書く
@@ -94,6 +105,12 @@
 - restore の emacs-nw ターゲット（clone のみ、all には含めない）は実装済みで、そのまま残す
 - term-setup は実装済み。A2 で setup に広げる
 - 直下の README の統一（旧 Step 3）と、4a の README の直しは、C1 で、新しい分割に合わせて使い直す
+
+#### 別セッションで入った変更（changelog-20261201.md、handoff-20261201.md）
+- bin/ に term-winctl.sh、emacs-nw-toggle.sh を追加。setup が sudo の symlink と xfce4 のショートカット（End、F12）まで行う。70-neomutt.el、30-ui.el（doom-dracula）、00-term.el（xterm-paste）を変更。emacs-nw-start.sh に ; exit（9eed04f）
+- 決定: switch-emacs.sh は emacs-nw/bin へ移す（Step B3）。dotfiles は TTY を知らないまま
+- 確認済み: setup の2回目の実行は通った（終了コード0）。ただし出力に、xfwm4 の End を外す行がなかった。Makefile で、外す処理の有無を確認する（新しい機械で End が効くか）
+- 注意: dotfiles の make emacs-toggle を再実行すると F12 が元に戻る。そのあと emacs-nw の make setup を流し直す
 
 #### 撤回した案
 - inits のファイル名やヘッダを 90-darkroom-term.el のように変えて、GUI 版の複製と区別する案（provide と、参照を書いたコメントの修正が要り、GUI 版との diff も増える）
@@ -113,6 +130,6 @@
 - GUI 側 02-git.el の冒頭コメント、03-evil.el の lisp-interaction-mode のコメントアウト
 
 #### 再開メモ
-- A1〜A4、B1、B2 は完了。次は C1。C1 には inits と elisp の diff -rq の出力が要る。案 → OK → 実行 → 確認 → 1コミット、の順
+- A1〜A4、B1〜B3 は完了。C1 は、差分の表と [emacs-nw] タグが残り（~/inits-diff.txt が要る）。C2 は最後。案 → OK → 実行 → 確認 → 1コミット、の順
 - 渡すもの: この計画書、emacs-nw の Makefile、README、dotfiles の Makefile、restore の Makefile
 - Makefile は、シンプルに書く。?= は使わず =。防御的なコードは入れない
