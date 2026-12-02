@@ -1,7 +1,7 @@
 ;;; 80-hydra-navication.el --- Hydra navigation and work menus. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
-;; [emacs-nw] GUI 版との違い: my-restart-emacs が emacs-nw-start.sh で再起動する。. i e が dotfiles と emacs-nw を指す。終了キーを <muhenkan> から C-g に変えた
+;; [emacs-nw] GUI 版との違い: my-restart-emacs が emacs-nw-start.sh で再起動する。i e が emacs-nw を指す。
 ;;; Code:
 ;; (setq debug-on-error t)
 

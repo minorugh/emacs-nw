@@ -85,7 +85,7 @@
     (nreverse files)))
 
 (defun my-dired-paste-files (event)
-  "Copy the files named in the pasted text of EVENT into the dired directory."
+  "Copy the files named in the pasted text of EVENT into the Dired directory."
   (interactive "e")
   (let ((files (my-dired-paste-parse (nth 1 event)))
         (dir (dired-current-directory))

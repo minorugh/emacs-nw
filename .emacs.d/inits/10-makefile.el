@@ -26,7 +26,7 @@
 ;;   (1) @ → ivy → C-c C-c            → my-make-run-compile → compile
 ;;   (2) hydra "]" (my-make-git)       → my-make-run-async   → start-process
 ;;   (3) ターミナルから make-run.sh を直接叩く(Emacs 非経由)
-;;   (4) dired "b" (my-make-fzf, 暫定) → 端末で .zshrc の mk(fzf で選び y/N で実行)
+;;   (4) Dired "b" (my-make-fzf, 暫定) → 端末で .zshrc の mk(fzf で選び y/N で実行)
 ;; (1)〜(3)は make-run.sh 側で ##! 判定・gnome-terminal 委譲を行う。
 ;;
 ;;; Code:
