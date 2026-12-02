@@ -137,6 +137,40 @@ GUI 版に手を入れたのは、次の4点だけです。
 
 ターミナル版が、GUI 版側のファイルを使っているものは、3種類あります。`bin/` の Perl スクリプトとバックアップのスクリプト、`css/`、dotfiles の `emacs-toggle`（F12。ターミナル版の端末がないとき）と `emacs-start.sh`（Alt+E）です。どれも、読むか、呼ぶだけで、書き換えません（「7. GUI 版への依存」参照）。
 
+### 1.5. GUI 版との差分一覧
+
+`inits/` と `elisp/` のうち、GUI 版と中身が違うものです。修正したファイルには、Commentary の `;;; Commentary:` の直後に、`[emacs-nw]` のタグつきで、違いを1行書いています。一覧は、次のコマンドで取れます。
+
+```bash
+grep -l '\[emacs-nw\]' .emacs.d/inits/*.el .emacs.d/elisp/*.el
+diff -rq ~/.emacs.d/inits .emacs.d/inits | grep -v '\.elc'
+```
+
+ここに書いた以外の `inits/` と `elisp/` のファイルは、GUI 版と同じです。ファイル名、ヘッダ、`provide` は、GUI 版のまま変えていません。GUI 版だけにあるものは、「1.3」の表のとおりです。
+
+端末専用のファイルは、`00-term.el` だけです（「6. 端末専用の設定」参照）。
+
+| ファイル | GUI 版との違い |
+|------|------|
+| `01-base.el` | GUI 版の `00-base.el` です。`00-term.el` が加わるため、番号を1つ後ろにしました。中身は、保存先のコメント表記と、空白の違いだけです |
+| `03-evil.el` | `[home]` を `toggle-scratch-buffer` に、`evil-want-C-i-jump` を `nil` に（`C-i` と TAB が同じ信号のため）、ESC を `[escape]` にする advice を足しました |
+| `05-counsel.el` | `s-a`、`C-,`、`s-s` を、`C-c r`、`C-c m`、`M-s .` に変えました（端末に届かないキーのためです） |
+| `06-company.el` | `<muhenkan>` の `company-abort` を外し、yasnippet の保存先を `locate-user-emacs-file` にしました |
+| `07-mozc.el` | `s-m`、`s-d`、`s-t` を `C-c j c`、`C-c j w`、`C-c j d` に、候補の表示を overlay に、カーソル色を OSC 12 で端末へ送る形にしました |
+| `08-functions.el` | `<f11>`（`toggle-frame-fullscreen`）を外しました（WM が先に受け取るためです） |
+| `09-edit.el` | `C-M-@`、`C-/`、`S-<return>` を、`C-c -`、`M-_`、`C-c z` に変えました |
+| `30-ui.el` | テーマを `doom-dracula` にし（GUI 版は `doom-one`）、`nyan-mode` を削除しました |
+| `30-utils.el` | `which-key-idle-delay` を 0.5 にしました（0.0 だと、ESC で始まる信号のたびに表示が出るためです） |
+| `40-dired.el` | `dired-permission-help.el` を `elisp/` からの相対パスで読みます |
+| `60-markdown.el` | `howm-fix-code-comments.pl` のパスを、`expand-file-name` と `shell-quote-argument` で組みます |
+| `70-easy-hugo.el` | 自分のファイルを開く処理を、`locate-user-emacs-file` にしました |
+| `70-neomutt.el` | neomutt から呼ばれたとき、`term-winctl.sh` で端末を前面に出し、編集後に最小化します（「8」参照） |
+| `70-translate.el` | コメントのパス表記だけです |
+| `70-yatex.el` | コメントの区切り線と、空行だけです |
+| `80-hydra-navication.el` | `my-restart-emacs` が `emacs-nw-start.sh` で再起動します。`.`、`i`、`e` が、dotfiles と emacs-nw を指します。終了キーを `<muhenkan>` から `C-g` にしました |
+| `elisp/evil-leader-tools.el` | `sen_cleanup.pl` のパスを `expand-file-name` で組みます |
+| `elisp/markdown-utils.el` | `gen_toc.pl` のパスを、`expand-file-name` と `shell-quote-argument` で組みます |
+
 ## 2. 起動設定
 
 ブートシーケンスは、GUI 版と同じです。
@@ -441,7 +475,7 @@ GUI 側の `~/.emacs.d/bin/` や `css/` を移動したり改名したりする�
 
 | ファイル | GUI 版との違い |
 |------|------|
-| `30-ui.el` | テーマは GUI 版と同じ `doom-dracula` です。差は、`nyan-mode` が端末で動かないので、コメントアウトしていることだけです |
+| `30-ui.el` | テーマを `doom-dracula` にしています（GUI 版は `doom-one`。見分けるためです）。`nyan-mode` は端末で動かないので、削除しています |
 | `30-utils.el` | `which-key-idle-delay` を 0.5 にしています（GUI 版は 0.0） |
 | `70-neomutt.el` | neomutt から呼ばれたとき、`my-neomutt-setup` で `term-winctl.sh raise` を呼んで端末を前面に出し、`server-done` で `minimize` を呼びます（ターミナル版では `iconify-frame` が効かないためです） |
 | `90-darkroom.el` | 文字の拡大は端末では効かないので、`gsettings` で gnome-terminal のフォントを大きくします。基準のフォント（`my-darkroom-term-font-base`）を拡大して設定し、出るとき（と Emacs の起動時・終了時）に基準へ戻します。倍率は 1.2 の `darkroom-text-scale-increase` 乗です（`text-scale-mode-step` の既定値と同じ値を、数値で書いています）。基準は、端末のフォントと同じ値にしてください。同じプロファイルの他の端末も大きくなります |
