@@ -5,6 +5,7 @@
 !.emacs.d/elisp/
 !.emacs.d/snippets/
 !.emacs.d/tmp/
+!.emacs.d/README.md
 .emacs.d/tmp/*
 !.emacs.d/tmp/.gitkeep
 .emacs.d/inits/*.elc
