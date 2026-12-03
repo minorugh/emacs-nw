@@ -19,7 +19,8 @@
 │   ├── switch-emacs.sh
 │   └── README.md
 ├── docs/
-│   └── PLAN.md                   ← 作業計画書（完了後は changelog）
+│   ├── changelog.md              ← 配線を emacs-nw 側へ移した記録
+│   └── tips-emacs-nw.md          ← 理念と経緯の読み物
 ├── Makefile
 └── README.md
 ```

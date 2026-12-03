@@ -44,7 +44,8 @@
 │   ├── switch-emacs.sh           ← GUI 版とターミナル版の切り替え（Alt+E）
 │   └── README.md                 ← bin/ の説明
 ├── docs/
-│   └── PLAN.md                   ← 復元・整理の作業計画書
+│   ├── changelog.md              ← 配線を emacs-nw 側へ移した記録
+│   └── tips-emacs-nw.md          ← 理念と経緯の読み物
 ├── Makefile
 └── README.md
 ```
