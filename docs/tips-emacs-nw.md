@@ -46,9 +46,47 @@ PC のキーボードだけでは、TTY 版の機能のすべては使えませ�
 
 ## 全体像
 
-### リポジトリの構成
+### リポジトリの系統図
 
-TTY 版は、`emacs-nw` という独立したリポジトリです。`--init-directory` で、`.emacs.d` を指して起動するので、GUI 版の `~/.emacs.d` とは、完全に別の場所で動きます。
+関係するのは、次の3つのリポジトリです。どれも `~/src/github.com/minorugh/` の下にあります（ほかにも個人のリポジトリがありますが、この記事とは関係がないので、省略します）。
+
+```
+~/src/github.com/minorugh
+├── dotfiles/               ← GUI 版の Emacs と、OS 側の設定
+├── arch-debian-restore/    ← 機械をゼロから復元する入口（実体は Dropbox）
+└── emacs-nw/               ← TTY 版の Emacs
+```
+
+3つの関係は、次のとおりです。
+
+```
+ arch-debian-restore   （復元の入口）
+   |
+   |-- make all ------------> dotfiles   （GUI 版・OS 側の設定）
+   |                             ^
+   |                             | 読む・呼ぶだけ
+   '-- make emacs-nw -------> emacs-nw   （TTY 版）
+                                 |
+                                 '-- make setup --> ~ と /usr/local/bin（symlink）
+```
+
+- restore が、`make all` で dotfiles を、`make emacs-nw` で emacs-nw を、それぞれ clone します
+- emacs-nw は、`make setup` で、自分の配線を `~` と `/usr/local/bin` に symlink します
+- emacs-nw が dotfiles を使うときは、読むか、呼ぶだけです。dotfiles は、emacs-nw を知りません
+
+### 3つのリポジトリの役割
+
+| リポジトリ | 役割 |
+|------|------|
+| dotfiles | GUI 版の設定（`~/.emacs.d` は、ここへの symlink）と、OS 側の設定（symlink、パッケージ）。TTY 版を知らない |
+| arch-debian-restore | 機械をゼロから復元する入口。TTY 版については、clone だけを知っている |
+| emacs-nw | TTY 版の設定と、配線（起動スクリプト、デスクトップのランチャー、D-Bus の定義、アイコン） |
+
+ここからは、emacs-nw の中身を見ていきます。
+
+### emacs-nw の構成
+
+TTY 版は、`--init-directory` で、`.emacs.d` を指して起動します。GUI 版の `~/.emacs.d` とは、完全に別の場所で動きます。
 
 ```
 ~/src/github.com/minorugh/emacs-nw
@@ -69,14 +107,6 @@ TTY 版は、`emacs-nw` という独立したリポジトリです。`--init-dir
 ```
 
 リポジトリの直下は配線（`bin/`、`.local/`、`Makefile`）、`.emacs.d/` は Emacs の設定、と役割を分けています。
-
-### 3つのリポジトリの役割
-
-| リポジトリ | 役割 |
-|------|------|
-| dotfiles | GUI 版の設定と、OS 側の設定（symlink、パッケージ）。TTY 版を知らない |
-| arch-debian-restore | 機械をゼロから復元する入口。TTY 版については、clone だけを知っている |
-| emacs-nw | TTY 版の設定と配線 |
 
 ### 起動の流れ
 
