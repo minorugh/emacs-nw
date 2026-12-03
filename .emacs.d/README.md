@@ -23,7 +23,7 @@
 * 自分でビルドした GNU Emacs 31.1（GUI 版と同じバイナリ）
 * gnome-terminal（専用の app-id で起動）
 * fcitx + Mozc（GUI 版）、mozc.el（ターミナル版）
-* Keychron K3 Max JIS2 RGB（変換・無変換はマクロで `C-^` / `C-]` を送ります）
+* Keychron K3 Max JIS2 RGB（変換・無変換はマクロで `M-^` / `C-]` を送ります）
 
 ### 1.3. ディレクトリ構成
 
@@ -126,12 +126,12 @@ GUI 版にあって、ターミナル版にないものは、次のとおりで�
 方針は3つです。
 
 1. **GUI 版を、ターミナル版に依存させません。** ターミナル版がなくても、GUI 版は同じに動きます。例外は、起動時に互いを止める排他（`pkill`）と、リストア用の `Makefile` に `emacs-nw` ターゲットを足したことだけです
-2. **操作は、GUI 版と限りなく同じにします。** Keychron のマクロで `C-]`・`C-^` を送れるので、端末に届かない変換・無変換も、GUI 版と同じ操作に割り当てられます。そのために、GUI 版にも同じ割り当てを入れ、`counsel-switch-buffer` も `C-c b` にそろえました。PC のキーボードだけでは、端末に届かないキーがあり、ターミナル版の機能のすべては使えませんが、承知の上です
+2. **操作は、GUI 版と限りなく同じにします。** Keychron のマクロで `C-]`・`M-^` を送れるので、端末に届かない変換・無変換も、GUI 版と同じ操作に割り当てられます。そのために、GUI 版にも同じ割り当てを入れ、`counsel-switch-buffer` も `C-c b` にそろえました。PC のキーボードだけでは、端末に届かないキーがあり、ターミナル版の機能のすべては使えませんが、承知の上です
 3. **ターミナル版の配線は、このリポジトリに持ちます。** 起動スクリプト（`bin/`）、desktop、D-Bus の `.service`、アイコン（`.local/`）は、ここにあり、`make setup` で `~` へ symlink を張ります。dotfiles は、ターミナル版を知りません
 
 GUI 版に手を入れたのは、次の4点だけです。
 
-* Keychron のマクロで、無変換を `C-]`、変換を `C-^` として送ります。GUI 版にも、同じ割り当てを入れています
+* Keychron のマクロで、無変換を `C-]`、変換を `M-^` として送ります。GUI 版にも、同じ割り当てを入れています
 * `counsel-switch-buffer` を `C-:` から `C-c b` に変え、ターミナル版とそろえました
 * GUI 用の `emacs-start.sh` に、起動前に `pkill -x emacs` で、動いている Emacs を止める処理を足しました
 * 外部モニターがあれば、そこで最大化して起動するようにしました（`emacs-start.sh` と `emacs-nw-start.sh`）
@@ -315,7 +315,7 @@ Keychron の変換・無変換は、マクロで、次のキーを送ります�
 | キー | 送るキー | 役割 |
 |------|------|------|
 | 無変換 | `C-]` | 万能脱出（`my-quit-dwim`）。hydra を閉じる |
-| 変換 | `C-^` | `hydra-dired` を開く。`hydra-dired` の中では `hydra-work` へ |
+| 変換 | `M-^` | `hydra-dired` を開く。`hydra-dired` の中では `hydra-work` へ |
 
 `C-]` は、evil の state のキーマップで `evil-jump-to-tag` に負けるので、`03-evil.el` の `evil-define-key` で `my-quit-dwim` に割り当てています。GUI 版とターミナル版で、キー名が違う（`<muhenkan>` と `C-]`）ので、各割り当ては2行書いています。`function-key-map` で1本にまとめる方法は、`<muhenkan> is undefined` になるので使えません。
 
@@ -536,7 +536,7 @@ grep -rn '~/\.emacs\.d' .emacs.d/init.el .emacs.d/early-init.el .emacs.d/inits .
 
 手作業が必要なものは、次のとおりです（リポジトリの外にあります）。
 
-* Keychron のマクロ: 無変換を `C-]`、変換を `C-^` として送る設定です（「3.4. Keychron のマクロ」参照）。PC のキーボードだけでは、この2つは使えません
+* Keychron のマクロ: 無変換を `C-]`、変換を `M-^` として送る設定です（「3.4. Keychron のマクロ」参照）。PC のキーボードだけでは、この2つは使えません
 * KeePassXC のグローバル自動入力を `Ctrl+Shift+K` に変える設定です（gnome-terminal の貼り付け `Ctrl+Shift+V` と衝突するためです。「6.1」参照）
 
 Emacs のメジャーバージョンを上げたときは、`emacs-stable` が消すのは GUI 版の `elpa/` と `.elc` だけです。ターミナル版は、次を実行して、作り直させます。

@@ -162,7 +162,7 @@ GUI 版と TTY 版は、同時には動かさず、次のキーで行き来し�
 
 `F10` は、gnome-terminal の設定（`menu-accelerator-enabled false`）で、Emacs に届くようにしました。`F11` は、WM が先に受け取るので、割り当てていません。
 
-変換と無変換は、キーボード側で解決しました。Keychron のマクロで、無変換を `C-]`、変換を `C-^` として送ります。万能 ESC（`my-quit-dwim`）と、hydra-dired の入口を、この2つに割り当てています。GUI 版にも、同じ割り当てを入れたので、どちらの Emacs でも、同じ操作になります。
+変換と無変換は、キーボード側で解決しました。Keychron のマクロで、無変換を `C-]`、変換を `M-^` として送ります。万能 ESC（`my-quit-dwim`）と、hydra-dired の入口を、この2つに割り当てています。GUI 版にも、同じ割り当てを入れたので、どちらの Emacs でも、同じ操作になります。
 
 ### 2. F13 が fcitx に取られる問題と、専用 app-id
 
@@ -306,7 +306,7 @@ make setup
 
 リポジトリの外にあるので、手作業が必要なものが、2つあります。
 
-- Keychron のマクロ（無変換を `C-]`、変換を `C-^` として送る設定）
+- Keychron のマクロ（無変換を `C-]`、変換を `M-^` として送る設定）
 - KeePassXC のグローバル自動入力を、`Ctrl+Shift+K` に変える設定（gnome-terminal の貼り付け `Ctrl+Shift+V` と衝突するため）
 
 詳しくは、emacs-nw の `.emacs.d/README.md` の「復元手順」にあります。

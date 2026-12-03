@@ -8,7 +8,7 @@
 - .emacs.d は Emacs の設定、リポジトリ直下は配線（bin、.local、Makefile）と、役割を分けたほうが自然
 
 ### 方針
-- dotfiles は TTY 版を知らない。GUI 側の変更は、起動スクリプトの pkill（互いを止める排他）と、操作をそろえる割り当て（Keychron の C-]・C-^、C-c b）だけ
+- dotfiles は TTY 版を知らない。GUI 側の変更は、起動スクリプトの pkill（互いを止める排他）と、操作をそろえる割り当て（Keychron の C-]・M-^、C-c b）だけ
 - TTY 版が GUI 側のファイルを使うときは、読むか呼ぶだけにする（bin/ の Perl スクリプト、css/、emacs-toggle、emacs-start.sh）。複製しない
 - 配線は emacs-nw の bin/ と .local/ に置き、make setup で ~ と /usr/local/bin へ symlink を張る
 - restore に残すのは clone だけ（make emacs-nw）。all には含めず、GUI 環境の確認後に単独で実行する
