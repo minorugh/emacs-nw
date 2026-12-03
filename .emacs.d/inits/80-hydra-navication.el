@@ -1,9 +1,8 @@
 ;;; 80-hydra-navication.el --- Hydra navigation and work menus. -*- lexical-binding: t -*-
 ;;; Commentary:
-;;
-;; [emacs-nw] GUI 版との違い: my-restart-emacs が emacs-nw-start.sh で再起動する。i e が emacs-nw を指す。
-;;; Code:
+;; ;; [emacs-nw] GUI 版との違い: my-restart-emacs が emacs-nw-start.sh で再起動する。i e が emacs-nw を指す。r ;;; Code:
 ;; (setq debug-on-error t)
+;;; Code:
 
 ;; ============================================================
 ;;  Hydra Dired  (ファイルナビゲーションランチャー)
@@ -20,7 +19,7 @@
 
 (with-eval-after-load 'evil
   (evil-define-key '(normal insert visual emacs) 'global
-    (kbd "C-^")      #'my-hydra-dired
+    (kbd "M-^")      #'my-hydra-dired
     (kbd "<henkan>") #'my-hydra-dired))
 
 (leaf *hydra-dired
@@ -71,7 +70,7 @@
    ("-" git-peek)
    ("g" my-git-status)
    ("t" my-open-tig)
-   ("C-^" my-hydra-work)
+   ("M-^" my-hydra-work)
    ("<henkan>" my-hydra-work)
    ("q" top-level)
    ("C-]" nil)
