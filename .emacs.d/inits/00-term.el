@@ -1,7 +1,7 @@
 ;;; 00-term.el --- Settings only for the terminal version. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;; Everything that exists only in emacs-nw lives here.
-;; The mapping from GUI keys to terminal keys is in docs/PLAN.md.
+;; The mapping from GUI keys to terminal keys is in .emacs.d/README.md (section 3).
 ;;; Code:
 ;; (setq debug-on-error t)
 
@@ -64,7 +64,7 @@
 ;;   1. emacs-nw-start.sh が専用 app-id (local.emacsnw.Terminal) の gnome-terminal を起動する。
 ;;      この端末のサーバーは D-Bus のサービス定義で GTK_IM_MODULE=gtk-im-context-simple
 ;;      として起動するので、F13 は fcitx に取られず端末まで届く。
-;;      (定義は dotfiles の .local/share/dbus-1/services/、Makefile の emacs-start で symlink)
+;;      (定義は emacs-nw の .local/share/dbus-1/services/、Makefile の setup で symlink)
 ;;   2. 端末は F13 を ESC [ 2 5 ~ という文字の並びで Emacs に送る。
 ;;      Emacs はこの並びを <f13> と解釈しないので、下の input-decode-map で読み替える。
 ;;      読み替えがないと、ESC と [ 2 5 ~ に分かれて処理され、F1 のヘルプ画面などが開く。
