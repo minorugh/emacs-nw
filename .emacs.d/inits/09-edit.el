@@ -152,7 +152,7 @@
 (leaf *scratch-buffer
   :hook ((after-init-hook . restore-scratch-buffer)
          (kill-emacs-hook . save-scratch-buffer))
-  :bind (("C-c z" . toggle-scratch-buffer))
+  :bind (("C-c z"         . toggle-scratch-buffer))
   :preface
   (defun save-scratch-buffer ()
     "Write *scratch* contents to disk."
