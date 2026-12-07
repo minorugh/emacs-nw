@@ -27,7 +27,7 @@
           ("@"      . evil-visual-char)
           ("v"      . evil-visual-line)
           ("?"      . evil-cheat-sheet)
-          ([home]   . toggle-scratch-buffer)
+          ([home]   . toggle-scratch-buffer) ; see 09-edit.el
           ([escape] . my-evil-toggle-state))
          (:evil-visual-state-map
           ([prior]  . er/expand-region)    ; Use PgUp to expand region
@@ -40,7 +40,7 @@
          (:evil-emacs-state-map
           ("C-a"    . my-seq-home)
           ("C-e"    . my-seq-end)
-          ([home]   . toggle-scratch-buffer)
+          ([home]   . toggle-scratch-buffer) ; see 09-edit.el
           ([insert] . my-iedit-toggle)
           ([escape] . my-evil-toggle-state)))
   :init

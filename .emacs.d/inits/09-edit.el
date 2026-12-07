@@ -149,16 +149,17 @@
 ;;  Scratch Buffer Persistence
 ;; ============================================================
 
+;; Key bindings are configured in 03-evil.el
 (leaf *scratch-buffer
   :hook ((after-init-hook . restore-scratch-buffer)
          (kill-emacs-hook . save-scratch-buffer))
-  :bind (("C-c z"         . toggle-scratch-buffer))
   :preface
   (defun save-scratch-buffer ()
     "Write *scratch* contents to disk."
     (with-current-buffer "*scratch*"
       (write-region (point-min) (point-max)
                     (locate-user-emacs-file "tmp/scratch"))))
+
   (defun restore-scratch-buffer ()
     "Restore *scratch* contents from disk if the file exists."
     (let ((f (locate-user-emacs-file "tmp/scratch")))
@@ -167,6 +168,7 @@
           (erase-buffer)
           (insert-file-contents f))
         (goto-char (point-max)))))
+
   (defun toggle-scratch-buffer ()
     "Toggle between *scratch* and the previous buffer."
     (interactive)
