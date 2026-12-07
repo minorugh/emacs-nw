@@ -433,10 +433,13 @@ make setup
 |------|------|
 | `menu-accelerator-enabled false` | F10 を Emacs に届けます（「3.1」参照） |
 | `scrollbar-policy never` | プロファイルのスクロールバーを消します |
+| `cjk-utf8-ambiguous-width wide` | 「曖昧幅の文字」を全角にします。`00-term.el` の私用領域の設定と対になっています |
+
+曖昧幅は、◎ などの記号の幅です。端末が半角（1セル）で描くと、Emacs が2セルと数える ◎ が、次の文字と重なります。端末を全角にすると、Nerd Font のアイコン（私用領域）も2セルになるので、`00-term.el` で、私用領域の文字幅を2にしています。端末の設定を半角に戻すときは、この2行も外してください。
 
 スクロールバーは、プロファイルの設定です。同じプロファイルを使う他の gnome-terminal にも効きます。プロファイルの UUID は、`dracula.dconf` では固定ですが、`make setup` は `gsettings get org.gnome.Terminal.ProfilesList default` で、実行時に取ります。戻すときは、`gsettings reset` で、同じスキーマとキーを指定します（値は不要です）。
 
-dotfiles の `dracula-theme` は、プロファイルを初期化するので、再実行すると `scrollbar-policy` も消えます。再実行したあとは、もう一度 `make setup` を実行してください。
+dotfiles の `dracula-theme` は、プロファイルを初期化するので、再実行すると `scrollbar-policy` と曖昧幅の設定も消えます。再実行したあとは、もう一度 `make setup` を実行してください。
 
 メニューバーは、設定ではなく、起動スクリプトの `--hide-menubar` で消しています（「2.1」参照）。`90-darkroom.el` は、darkroom に入るときに、このプロファイルの `font` を一時的に変えます（「8」参照）。
 
