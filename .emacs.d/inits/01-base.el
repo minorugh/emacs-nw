@@ -150,7 +150,7 @@
          ("M-/"   . kill-current-buffer)
          ("M-c"   . clipboard-kill-ring-save)
          ("M-v"   . clipboard-yank)
-	 ("M-o"   . other-window-or-split))
+         ("M-o"   . other-window-or-split))
   :preface
   (defun my-view-mode-maybe ()
     "*.log ファイルなら `view-mode' にする."
