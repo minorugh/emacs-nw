@@ -317,7 +317,8 @@ Package: _l_og  _i_nstall  _d_elete  _u_pgrade  up-_a_ll
    ("u" package-upgrade)
    ("d" package-delete)
    ("a" package-upgrade-all)
-   ("C-g" nil)))
+   ("C-]" nil)
+   ("<muhenkan>" nil)))
 
 
 ;; Local Variables:
