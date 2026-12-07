@@ -40,6 +40,7 @@
          (:evil-emacs-state-map
           ("C-a"    . my-seq-home)
           ("C-e"    . my-seq-end)
+          ([home]   . toggle-scratch-buffer)
           ([insert] . my-iedit-toggle)
           ([escape] . my-evil-toggle-state)))
   :init
