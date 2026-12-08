@@ -498,7 +498,7 @@ commit は、GUI 版の Emacs で行います（tig と commit-msg）。push は
 |------|------|
 | `make git` | 未コミットの変更があれば止め、なければ push します |
 | `make clean` | `.elc` を削除します |
-| `make setup` | desktop・`.service`・アイコンの symlink と、`bin/` のスクリプトの `/usr/local/bin` への symlink（sudo）を張り、gnome-terminal の F10 とスクロールバー、xfce4 の End・F12・Alt+E を設定します（「2.2」「3.5」「6.3」参照。`dracula-theme` の後に実行） |
+| `make setup` | desktop・`.service`・アイコンの symlink と、`bin/` のスクリプトの `/usr/local/bin` への symlink（sudo）を張り、gnome-terminal の F10・スクロールバー・曖昧幅（全角）、xfce4 の End・F12・Alt+E を設定します（「2.2」「3.5」「6.3」参照。`dracula-theme` の後に実行） |
 
 `.gitignore` は、`.emacs.d/` の中をホワイトリスト方式にしていて、`elpa/`、`eln-cache/`、`tmp/` の中身、`*.elc` は管理しません。`.emacs.d/` の中に新しいディレクトリやファイルを足して管理に加えるときは、`.gitignore` に1行足します。直下のファイル（`README.md`、`Makefile`、`docs/`）は、足さなくても管理されます。
 
