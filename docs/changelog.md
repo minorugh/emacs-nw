@@ -47,6 +47,25 @@
 - GUI 側のファイルを emacs-nw 側へ移すときは、symlink を先に付け替えてから、元のファイルを消す
 - 元にするファイルは、直す前に、最新の版か確かめる（古い版から作ると、あとの直しが戻る）
 
+## make setup に gnome-terminal の曖昧幅を全角にする設定を足し、復元時に手で設定し直さなくて済むようにした
+
+### 背景
+- ◎ などの曖昧幅の文字を2セルと数える Emacs に合わせ、端末の「曖昧幅の文字」を「全角」にしている。この設定は gnome-terminal のプロファイル（dconf）にあり、リポジトリに入っていなかった
+- dracula-theme は dconf reset -f でプロファイルを初期化するので、復元すると、この設定が半角に戻る
+- 00-term.el は、私用領域（Nerd Font のアイコン）の文字幅を2にしている。端末の曖昧幅とセットで効く設定である
+
+### 対応
+- Makefile の setup に、cjk-utf8-ambiguous-width を wide にする gsettings の1行を足した（scrollbar-policy と同じ形で、既定プロファイルの UUID は実行時に取る）
+- .emacs.d/README.md の 6.3（表と説明）と 9.1 に、曖昧幅の設定を書き、dracula-theme の再実行で消える設定に加えた
+- 00-term.el の冒頭のコメントのうち、PLAN.md と dotfiles を指していた2行を、README と emacs-nw の setup に直した
+
+### 結果
+- make setup が終了コード 0 で通り、曖昧幅が 'wide' のままであることを確認した
+
+### 再発防止
+- 端末の曖昧幅を半角に戻すときは、00-term.el の私用領域の2行と、setup の1行も外す
+- gnome-terminal のプロファイルの設定を足すときは、setup に gsettings の行を足す（dracula-theme が初期化するため）
+
 ---
 
-最終更新: 2026-12-03
+最終更新: 2026-12-08
