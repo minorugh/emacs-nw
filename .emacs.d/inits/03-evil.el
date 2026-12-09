@@ -1,7 +1,7 @@
 ;;; 03-evil.el --- Evil mode configurations. -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
-;; [emacs-nw] GUI 版との違い: [home] を toggle-scratch-buffer に、evil-want-C-i-jump を nil に、ESC を [escape] にする advice を足した（TTY のため）
+;; [emacs-nw] GUI 版との違い: evil-want-C-i-jump を nil に、ESC を [escape] にする advice を足した（TTY のため）
 ;;; Code:
 ;; (setq debug-on-error t)
 
@@ -27,7 +27,6 @@
           ("@"      . evil-visual-char)
           ("v"      . evil-visual-line)
           ("?"      . evil-cheat-sheet)
-          ([home]   . toggle-scratch-buffer) ; see 09-edit.el
           ([escape] . my-evil-toggle-state))
          (:evil-visual-state-map
           ([prior]  . er/expand-region)    ; Use PgUp to expand region
@@ -40,7 +39,6 @@
          (:evil-emacs-state-map
           ("C-a"    . my-seq-home)
           ("C-e"    . my-seq-end)
-          ([home]   . toggle-scratch-buffer) ; see 09-edit.el
           ([insert] . my-iedit-toggle)
           ([escape] . my-evil-toggle-state)))
   :init

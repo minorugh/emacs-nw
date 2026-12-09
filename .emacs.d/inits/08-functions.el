@@ -1,8 +1,6 @@
 ;;; 08-functions.el --- External tools & SSH launchers.  -*- lexical-binding: t -*-
 ;;; Commentary:
 ;;
-;; [emacs-nw] GUI 版との違い: <f11>（toggle-frame-fullscreen）を外した（WM が受け取るため）
-;;
 ;; Interactive commands for launching external tools and managing SSH connections.
 ;; Covers: gnome-terminal, Thunar, and xserver SSH access.
 ;; F1-F12 bindings are centrally managed here.
@@ -26,8 +24,8 @@
          ("<f7>"  . my-calendar-toggle)        ; see 99-calendar.el
          ("<f8>"  . my-darkroom-toggle)        ; see 90-darkroom.el
          ("<f9>"  . display-line-numbers-mode) ; built-in
-	 ("<f10>" . my-git-status)             ; see 02-git.el
-         ("<f12>" . toggle-emacs))
+         ("<f10>" . toggle-scratch-buffer)     ; see 09-edit.el
+         ("<f12>" . toggle-emacs))             ; see below
 
   :preface
   (defun toggle-emacs ()
@@ -122,7 +120,7 @@ Only valid in a `dired-mode' buffer whose directory is under one of
            (remote-dir (expand-file-name relative remote-root)))
       ;; GH配下以外を誤操作しないためのチェック
       (unless (file-in-directory-p (expand-file-name dir) local-root)
-	(user-error "Target is outside ~/Dropbox/GH/"))
+        (user-error "Target is outside ~/Dropbox/GH/"))
       ;; GNOME Terminal → SSH → 対応ディレクトリ → Vim
       (start-process
        "ssh-nerdtree"
